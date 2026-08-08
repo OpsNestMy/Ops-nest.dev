@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Problems from '../components/Problems.astro';
+import CurrentSolutions from '../components/CurrentSolutions.astro';
+import Gap from '../components/Gap.astro';
+import WhatWeDo from '../components/WhatWeDo.astro';
+import Capabilities from '../components/Capabilities.astro';
+import Differentiators from '../components/Differentiators.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Process from '../components/Process.astro';
+import PricingPhilosophy from '../components/PricingPhilosophy.astro';
+import FAQ from '../components/FAQ.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { FAQS } from '../data/faqs';
+import { SITE } from '../consts';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<Layout
+  title="OpsNest — Custom business systems for small businesses"
+  description={SITE.description}
+  schema={[faqSchema]}
+>
+  <Hero />
+  <Problems />
+  <CurrentSolutions />
+  <Gap />
+  <WhatWeDo />
+  <Capabilities />
+  <Differentiators />
+  <BeforeAfter />
+  <Process />
+  <PricingPhilosophy />
+  <FAQ />
+  <LeadForm />
+</Layout>

@@ -1,0 +1,216 @@
+---
+import Logo from './Logo.astro';
+
+const observations = [
+  {
+    title: 'How your business operates',
+    body: 'The real sequence of work — not the version on the org chart.',
+  },
+  {
+    title: 'Where work gets stuck',
+    body: 'The handovers, the waiting, the double-checking.',
+  },
+  {
+    title: 'What your team repeatedly does manually',
+    body: 'The copying, chasing and re-typing nobody counts anymore.',
+  },
+] as const;
+---
+
+<section class="section" aria-labelledby="what-we-do-title">
+  <div class="container what-we-do">
+    <div class="what-we-do__copy">
+      <div class="section-head reveal">
+        <p class="eyebrow">What OpsNest does</p>
+        <h2 id="what-we-do-title">
+          We build the missing system between your business and your software.
+        </h2>
+        <p>
+          We understand the process first, then decide what technology belongs
+          in it. Sometimes that means connecting what you already use. Sometimes
+          it means building the piece that never existed.
+        </p>
+      </div>
+
+      <blockquote class="principle reveal">
+        <p>
+          Your workflow first. <span class="text-mark">Software second.</span>
+        </p>
+      </blockquote>
+    </div>
+
+    <div class="what-we-do__viz reveal">
+      <ol class="ladder">
+        {
+          observations.map((item, i) => (
+            <li class="ladder__item">
+              <span class="ladder__index" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="ladder__title">{item.title}</h3>
+                <p class="ladder__body">{item.body}</p>
+              </div>
+            </li>
+          ))
+        }
+
+        <li class="ladder__item ladder__item--hub">
+          <Logo variant="mark" size={28} />
+          <div>
+            <h3 class="ladder__title ladder__title--hub">OpsNest</h3>
+            <p class="ladder__body ladder__body--hub">
+              We map it, then build only what earns its place.
+            </p>
+          </div>
+        </li>
+
+        <li class="ladder__item ladder__item--result">
+          <div>
+            <h3 class="ladder__title">
+              A practical system built around the workflow
+            </h3>
+            <p class="ladder__body">
+              Used by your team on day one, because it matches how they already
+              work.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .what-we-do {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .principle {
+    margin-top: clamp(2rem, 3.5vw, 2.75rem);
+    padding: 1.5rem 1.75rem;
+    border-left: 3px solid var(--c-green-900);
+    background: var(--c-surface);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+  }
+
+  .principle p {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.026em;
+    color: var(--c-ink);
+  }
+
+  /* --- Ladder --- */
+
+  .ladder {
+    display: grid;
+    gap: 0;
+  }
+
+  .ladder__item {
+    position: relative;
+    display: flex;
+    gap: 0.95rem;
+    padding: 1.05rem 1.25rem;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-md);
+  }
+
+  /* Connector between rungs. */
+  .ladder__item:not(:last-child)::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 26px;
+    margin: 0 auto;
+    background: linear-gradient(
+      to bottom,
+      var(--c-line-strong),
+      var(--c-green-700)
+    );
+    position: absolute;
+    left: 50%;
+    bottom: -27px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+  }
+
+  .ladder__item:not(:last-child) {
+    margin-bottom: 27px;
+  }
+
+  .ladder__index {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-xs);
+    background: var(--c-surface);
+    color: var(--c-green-900);
+    font-family: var(--font-heading);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .ladder__title {
+    font-size: var(--fs-h4);
+  }
+
+  .ladder__body {
+    margin-top: 0.25rem;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+
+  .ladder__item--hub {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    align-items: center;
+    box-shadow: 0 20px 38px -24px rgba(23, 76, 60, 0.7);
+  }
+
+  .ladder__item--hub :global(.logo) {
+    color: var(--c-signal);
+    flex: none;
+  }
+
+  .ladder__item--hub :global(.logo__layer--1) {
+    color: #7cbfa2;
+  }
+
+  .ladder__item--hub :global(.logo__layer--2) {
+    color: var(--c-white);
+  }
+
+  .ladder__title--hub {
+    color: var(--c-white);
+    letter-spacing: -0.02em;
+  }
+
+  .ladder__body--hub {
+    color: var(--c-on-dark-muted);
+  }
+
+  .ladder__item--result {
+    border-color: var(--c-green-700);
+    border-left-width: 3px;
+    background: var(--c-surface);
+  }
+
+  @media (min-width: 980px) {
+    .what-we-do {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+      gap: clamp(3rem, 6vw, 5.5rem);
+    }
+  }
+</style>

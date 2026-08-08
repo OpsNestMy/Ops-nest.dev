@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+
+const points = [
+  {
+    icon: 'shield',
+    title: 'No forced OpsNest subscription',
+    body: 'You don&rsquo;t pay OpsNest every month simply to keep a completed system alive.',
+  },
+  {
+    icon: 'layers',
+    title: 'No black box',
+    body: 'Your operating system shouldn&rsquo;t disappear because you stop working with the developer who built it.',
+  },
+  {
+    icon: 'route',
+    title: 'Built around your workflow',
+    body: 'We understand the process first and build around what the business actually needs.',
+  },
+  {
+    icon: 'expand',
+    title: "Expand when you're ready",
+    body: 'Start with one operational headache. Add more only when it makes sense.',
+  },
+] as const;
+---
+
+<section
+  class="section section--dark"
+  id="why-opsnest"
+  aria-labelledby="diff-title"
+>
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Why OpsNest is different</p>
+      <h2 id="diff-title">Built for your business. Owned by your business.</h2>
+      <p>
+        Most of what makes software painful for small businesses isn&rsquo;t the
+        software. It&rsquo;s the terms attached to it.
+      </p>
+    </div>
+
+    <ul class="diffs grid" data-reveal-group="70">
+      {
+        points.map((point) => (
+          <li class="diff reveal">
+            <span class="diff__icon" aria-hidden="true">
+              <Icon name={point.icon} size={20} />
+            </span>
+            <h3 class="diff__title">{point.title}</h3>
+            <p class="diff__body" set:html={point.body} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <figure class="philosophy reveal">
+      <blockquote>
+        <p>We don&rsquo;t want your business dependent on us.</p>
+      </blockquote>
+      <figcaption>The OpsNest working principle</figcaption>
+    </figure>
+
+    <div class="honest reveal">
+      <h3 class="honest__title">The honest version</h3>
+      <div class="honest__cols">
+        <p>
+          Systems are designed to remain usable after the project is complete.
+          Ownership, access and handover are agreed before work starts, so
+          nothing important sits behind a door only we can open.
+        </p>
+        <p>
+          What we can&rsquo;t promise is that your entire technology stack will
+          be free of recurring costs. If a solution depends on third-party
+          platforms, APIs or hosting, those services keep their own pricing and
+          their own terms. We tell you which ones are involved before you commit
+          — not after.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .diffs {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+
+  .diff {
+    padding: clamp(1.4rem, 2.4vw, 1.9rem);
+    border: 1px solid var(--c-ink-line);
+    border-radius: var(--r-lg);
+    background: var(--c-ink-raised);
+    transition: border-color var(--dur) var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  .diff:hover {
+    border-color: var(--c-green-700);
+    transform: translateY(-3px);
+  }
+
+  .diff__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 1rem;
+    border-radius: var(--r-sm);
+    background: rgba(244, 197, 66, 0.12);
+    color: var(--c-signal);
+  }
+
+  .diff__title {
+    font-size: var(--fs-h4);
+    color: var(--c-white);
+  }
+
+  .diff__body {
+    margin-top: 0.55rem;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--c-on-dark-muted);
+  }
+
+  /* --- Philosophy --- */
+
+  .philosophy {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem);
+    text-align: center;
+    border-radius: var(--r-xl);
+    background: linear-gradient(
+      180deg,
+      rgba(244, 197, 66, 0.1),
+      rgba(244, 197, 66, 0.03)
+    );
+    border: 1px solid rgba(244, 197, 66, 0.28);
+  }
+
+  .philosophy blockquote p {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 1.05rem + 2.1vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.028em;
+    color: var(--c-white);
+    text-wrap: balance;
+  }
+
+  .philosophy figcaption {
+    margin-top: 1rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--c-signal);
+  }
+
+  /* --- Honest caveat --- */
+
+  .honest {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--c-ink-line);
+  }
+
+  .honest__title {
+    font-size: var(--fs-h4);
+    color: var(--c-white);
+    margin-bottom: 1rem;
+  }
+
+  .honest__cols {
+    display: grid;
+    gap: 1.1rem;
+    font-size: var(--fs-sm);
+    line-height: 1.65;
+    color: var(--c-on-dark-muted);
+  }
+
+  @media (min-width: 860px) {
+    .honest__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.5rem, 4vw, 3rem);
+    }
+  }
+</style>

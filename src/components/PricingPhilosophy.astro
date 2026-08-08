@@ -1,0 +1,119 @@
+---
+import Icon from './Icon.astro';
+import { FORM_ANCHOR } from '../consts';
+
+const points = [
+  {
+    title: 'Quoted by complexity',
+    body: 'Projects are quoted according to complexity — what the workflow actually requires, not a tier you have to grow into.',
+  },
+  {
+    title: 'No mandatory monthly fee',
+    body: 'No mandatory OpsNest monthly maintenance subscription to keep a finished system running.',
+  },
+  {
+    title: 'One workflow is a valid project',
+    body: "Start with one workflow if that's all you need. There's no minimum transformation.",
+  },
+] as const;
+---
+
+<section
+  class="section section--surface"
+  id="pricing"
+  aria-labelledby="pricing-title"
+>
+  <div class="container container--narrow pricing">
+    <div class="section-head section-head--center reveal">
+      <p class="eyebrow">Pricing philosophy</p>
+      <h2 id="pricing-title">
+        You shouldn&rsquo;t pay enterprise prices to fix a small-business
+        problem.
+      </h2>
+    </div>
+
+    <ul class="pricing__points" data-reveal-group="70">
+      {
+        points.map((point) => (
+          <li class="pricing__point reveal">
+            <span class="pricing__check" aria-hidden="true">
+              <Icon name="check" size={15} stroke={2.6} />
+            </span>
+            <div>
+              <h3 class="pricing__point-title">{point.title}</h3>
+              <p class="pricing__point-body">{point.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="pricing__cta reveal">
+      <a
+        class="btn btn--primary"
+        href={FORM_ANCHOR}
+        data-event="pricing_cta_clicked"
+      >
+        Tell Us Your Problem
+        <Icon name="arrow" size={18} stroke={2} />
+      </a>
+      <p class="pricing__note">
+        A quote follows a conversation about the workflow — not a form on a
+        pricing page.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing__points {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .pricing__point {
+    display: flex;
+    gap: 0.9rem;
+    padding: clamp(1.1rem, 2.2vw, 1.5rem);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+  }
+
+  .pricing__check {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-green-900);
+    color: var(--c-signal);
+  }
+
+  .pricing__point-title {
+    font-size: var(--fs-h4);
+  }
+
+  .pricing__point-body {
+    margin-top: 0.3rem;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--c-muted);
+  }
+
+  .pricing__cta {
+    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+    text-align: center;
+  }
+
+  .pricing__note {
+    margin-top: 1rem;
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+    max-width: 44ch;
+    margin-inline: auto;
+  }
+</style>

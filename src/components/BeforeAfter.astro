@@ -1,0 +1,261 @@
+---
+const before = [
+  { label: 'Customer submits information', kind: 'start' },
+  { label: 'Employee copies data', kind: 'manual' },
+  { label: 'Spreadsheet updated', kind: 'manual' },
+  { label: 'Calendar checked', kind: 'manual' },
+  { label: 'Customer messaged', kind: 'manual' },
+  { label: 'Second tracker updated', kind: 'manual' },
+  { label: 'Owner manually prepares report', kind: 'manual' },
+] as const;
+
+const after = [
+  { label: 'Customer submits information', kind: 'start' },
+  { label: 'System records customer', kind: 'auto' },
+  { label: 'Workflow updates automatically', kind: 'auto' },
+  { label: 'Follow-up is scheduled', kind: 'auto' },
+  { label: 'Dashboard updates', kind: 'auto' },
+  { label: 'Team is alerted when action is required', kind: 'human' },
+] as const;
+---
+
+<section class="section" aria-labelledby="before-after-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Before and after</p>
+      <h2 id="before-after-title">Same business. Less operational friction.</h2>
+      <p>
+        One customer inquiry, followed from the moment it arrives to the moment
+        someone has to act on it.
+      </p>
+    </div>
+
+    <div class="compare">
+      <article class="panel panel--before reveal">
+        <header class="panel__head">
+          <h3 class="panel__title">Before OpsNest</h3>
+          <p class="panel__count"><strong>6</strong> manual steps</p>
+        </header>
+
+        <ol class="chain" data-reveal-group="60">
+          {
+            before.map((step) => (
+              <li class={`chain__step chain__step--${step.kind} reveal`}>
+                <span class="chain__marker" aria-hidden="true" />
+                <span class="chain__label">{step.label}</span>
+                {step.kind === 'manual' && (
+                  <span class="tag tag--manual">Manual</span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </article>
+
+      <article class="panel panel--after reveal">
+        <header class="panel__head">
+          <h3 class="panel__title">After OpsNest</h3>
+          <p class="panel__count"><strong>1</strong> human decision</p>
+        </header>
+
+        <ol class="chain" data-reveal-group="60">
+          {
+            after.map((step) => (
+              <li class={`chain__step chain__step--${step.kind} reveal`}>
+                <span class="chain__marker" aria-hidden="true" />
+                <span class="chain__label">{step.label}</span>
+                {step.kind === 'auto' && (
+                  <span class="tag tag--auto">Automatic</span>
+                )}
+                {step.kind === 'human' && (
+                  <span class="tag tag--human">Your call</span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </article>
+    </div>
+
+    <p class="compare__note reveal">
+      This isn&rsquo;t about removing people. It&rsquo;s about removing
+      unnecessary administrative friction, so the people you already employ
+      spend their time on work that needs judgment.
+    </p>
+  </div>
+</section>
+
+<style>
+  .compare {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .panel {
+    padding: clamp(1.35rem, 2.6vw, 2rem);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--c-line);
+    background: var(--c-white);
+  }
+
+  .panel--after {
+    border-color: var(--c-line-strong);
+    background: var(--c-surface);
+  }
+
+  .panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .panel__title {
+    font-size: var(--fs-h3);
+  }
+
+  .panel__count {
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+  }
+
+  .panel__count strong {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--c-ink);
+  }
+
+  .panel--after .panel__count strong {
+    color: var(--c-green-900);
+  }
+
+  /* --- Step chain --- */
+
+  .chain {
+    display: grid;
+  }
+
+  .chain__step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 0.9rem 0.75rem 0.85rem;
+    border-radius: var(--r-sm);
+    background: var(--c-bg);
+    border: 1px solid var(--c-line-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+  }
+
+  .panel--after .chain__step {
+    background: var(--c-white);
+    border-color: var(--c-line);
+  }
+
+  .chain__step + .chain__step {
+    margin-top: 22px;
+  }
+
+  /* Connector between steps. */
+  .chain__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.55rem;
+    bottom: -22px;
+    width: 2px;
+    height: 22px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--c-line-strong) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  .panel--after .chain__step:not(:last-child)::after {
+    background: var(--c-green-700);
+    opacity: 0.5;
+  }
+
+  .chain__marker {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--c-line-strong);
+    background: var(--c-white);
+  }
+
+  .chain__step--start .chain__marker {
+    border-color: var(--c-ink);
+  }
+
+  .chain__step--manual .chain__marker {
+    border-color: var(--c-signal);
+    background: var(--c-signal);
+  }
+
+  .chain__step--auto .chain__marker {
+    border-color: var(--c-green-700);
+    background: var(--c-green-700);
+  }
+
+  .chain__step--human .chain__marker {
+    border-color: var(--c-green-900);
+    background: var(--c-signal);
+  }
+
+  .chain__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--c-body);
+  }
+
+  .tag {
+    flex: none;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--r-xs);
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .tag--manual {
+    background: rgba(244, 197, 66, 0.24);
+    color: #7a5c0b;
+  }
+
+  .tag--auto {
+    background: rgba(47, 116, 95, 0.12);
+    color: var(--c-green-900);
+  }
+
+  .tag--human {
+    background: var(--c-ink);
+    color: var(--c-signal);
+  }
+
+  .compare__note {
+    max-width: 62ch;
+    margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0;
+    text-align: center;
+    font-size: var(--fs-lede);
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+
+  @media (min-width: 860px) {
+    .compare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>

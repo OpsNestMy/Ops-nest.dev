@@ -1,0 +1,28 @@
+# Local secrets for `wrangler pages dev` — copy to `.dev.vars` (git-ignored).
+# In production these are set in the Cloudflare Pages dashboard instead.
+
+# --- Email delivery (choose one provider) ---------------------------------
+
+# Option A — Resend (recommended). Create a key at https://resend.com/api-keys
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
+
+# Option B — any webhook (Zapier / Make / n8n / your own endpoint)
+# LEAD_WEBHOOK_URL=https://hooks.example.com/opsnest-leads
+# LEAD_WEBHOOK_TOKEN=optional-bearer-token
+
+# Force a provider when both are configured: "resend" or "webhook"
+# EMAIL_PROVIDER=resend
+
+# --- Addressing -----------------------------------------------------------
+
+LEAD_TO_EMAIL=opsnest.my@gmail.com
+
+# Until ops-nest.dev is verified with your email provider, leave this unset and
+# the Resend shared sender is used. After verification:
+# LEAD_FROM_EMAIL=OpsNest Website <website@ops-nest.dev>
+
+# --- Optional: Cloudflare Turnstile ---------------------------------------
+# Set BOTH to switch the anti-spam widget on. The public key must also be
+# present at build time (PUBLIC_TURNSTILE_SITE_KEY in the Pages build env).
+# PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAA...
+# TURNSTILE_SECRET_KEY=0x4AAAAAAA...

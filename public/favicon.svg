@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="OpsNest">
+  <rect width="32" height="32" rx="7.5" fill="#17211D"/>
+  <g fill="none" stroke-width="2.6" stroke-linecap="round">
+    <path d="M7 17.4a9 9 0 0 1 18 0" stroke="#FAFAF6"/>
+    <path d="M8 18.9Q16 25.4 24 18.9" stroke="#7CBFA2"/>
+    <path d="M11 22.3Q16 26.3 21 22.3" stroke="#F4C542"/>
+  </g>
+</svg>

@@ -1,0 +1,535 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { FORM_ANCHOR, EVENTS } from '../consts';
+
+const inputs = [
+  { icon: 'message', label: 'Messages' },
+  { icon: 'sheet', label: 'Spreadsheets' },
+  { icon: 'form', label: 'Forms' },
+  { icon: 'calendar', label: 'Calendars' },
+  { icon: 'contact', label: 'Customer records' },
+] as const;
+
+const outputs = [
+  { icon: 'users', label: 'Customers' },
+  { icon: 'target', label: 'Follow-ups' },
+  { icon: 'calendar-check', label: 'Appointments' },
+  { icon: 'chart', label: 'Dashboard' },
+  { icon: 'bell', label: 'Alerts' },
+] as const;
+
+/** Rail geometry — shared by both SVGs so the curves mirror each other. */
+const lanes = [24, 87, 150, 213, 276];
+---
+
+<section class="hero">
+  <div class="hero__field" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="eyebrow">Custom business systems</p>
+
+      <h1 class="hero__title">
+        Your business shouldn&rsquo;t need five apps and three spreadsheets to
+        stay organized.
+      </h1>
+
+      <p class="hero__lede">
+        OpsNest builds simple custom business systems around the way your
+        company already works &mdash; without forcing you into another expensive
+        monthly software subscription.
+      </p>
+
+      <div class="hero__ctas">
+        <a
+          class="btn btn--primary"
+          href={FORM_ANCHOR}
+          data-event={EVENTS.heroCta}
+          data-event-location="hero_primary"
+        >
+          Show Us What&rsquo;s Slowing You Down
+          <Icon name="arrow" size={18} stroke={2} />
+        </a>
+        <a
+          class="btn btn--ghost"
+          href="/#what-we-build"
+          data-event={EVENTS.heroCta}
+          data-event-location="hero_secondary"
+        >
+          See What We Can Build
+        </a>
+      </div>
+
+      <ul class="hero__trust">
+        <li><Icon name="check" size={15} stroke={2.4} /> Built for small businesses</li>
+        <li><Icon name="check" size={15} stroke={2.4} /> Owned by you</li>
+        <li><Icon name="check" size={15} stroke={2.4} /> No mandatory maintenance plan</li>
+      </ul>
+    </div>
+
+    <figure class="hero__figure reveal">
+      <p class="sr-only">
+        Diagram: messages, spreadsheets, forms, calendars and customer records
+        currently arrive separately. OpsNest organizes them into one system that
+        produces customers, follow-ups, appointments, a dashboard and alerts.
+      </p>
+
+      <div class="flow" aria-hidden="true">
+        <div class="flow__side flow__side--in">
+          <p class="flow__label">Scattered across tools</p>
+          <ul class="flow__nodes">
+            {
+              inputs.map((item) => (
+                <li class="node node--loose">
+                  <Icon name={item.icon} size={17} />
+                  {item.label}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="flow__step flow__step--1">
+          <svg width="18" height="34" viewBox="0 0 18 34" fill="none">
+            <path
+              d="M9 1v24"
+              stroke="var(--c-line-strong)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M3.5 21 9 27l5.5-6"
+              stroke="var(--c-green-700)"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+
+        <div class="flow__rail flow__rail--in">
+          <svg viewBox="0 0 100 300" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="railIn" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#2F745F" stop-opacity="0.18"></stop>
+                <stop offset="1" stop-color="#2F745F" stop-opacity="0.8"></stop>
+              </linearGradient>
+            </defs>
+            {
+              lanes.map((y) => (
+                <path
+                  class="flow__line"
+                  d={`M0 ${y}C50 ${y} 50 150 100 150`}
+                  stroke="url(#railIn)"
+                />
+              ))
+            }
+            {
+              lanes.map((y, i) => (
+                <path
+                  class="flow__pulse"
+                  style={`--delay:${i * 0.45}s`}
+                  d={`M0 ${y}C50 ${y} 50 150 100 150`}
+                />
+              ))
+            }
+          </svg>
+        </div>
+
+        <div class="flow__hub">
+          <Logo variant="mark" size={34} />
+          <p class="flow__hub-name">OpsNest</p>
+          <p class="flow__hub-sub">One system</p>
+        </div>
+
+        <div class="flow__step flow__step--2">
+          <svg width="18" height="34" viewBox="0 0 18 34" fill="none">
+            <path
+              d="M9 1v24"
+              stroke="var(--c-line-strong)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M3.5 21 9 27l5.5-6"
+              stroke="var(--c-green-700)"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+
+        <div class="flow__rail flow__rail--out">
+          <svg viewBox="0 0 100 300" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="railOut" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#174C3C" stop-opacity="0.8"></stop>
+                <stop offset="1" stop-color="#174C3C" stop-opacity="0.2"></stop>
+              </linearGradient>
+            </defs>
+            {
+              lanes.map((y) => (
+                <path
+                  class="flow__line"
+                  d={`M0 150C50 150 50 ${y} 100 ${y}`}
+                  stroke="url(#railOut)"
+                />
+              ))
+            }
+            {
+              lanes.map((y, i) => (
+                <path
+                  class="flow__pulse flow__pulse--out"
+                  style={`--delay:${i * 0.45 + 0.9}s`}
+                  d={`M0 150C50 150 50 ${y} 100 ${y}`}
+                />
+              ))
+            }
+          </svg>
+        </div>
+
+        <div class="flow__side flow__side--out">
+          <p class="flow__label flow__label--out">One organized system</p>
+          <ul class="flow__nodes">
+            {
+              outputs.map((item) => (
+                <li class="node node--out">
+                  <Icon name={item.icon} size={17} />
+                  {item.label}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(2.75rem, 6vw, 5.5rem) clamp(3rem, 6vw, 5.5rem);
+    overflow: hidden;
+  }
+
+  /* Faint structural grid — the "organized space" the brand sells. */
+  .hero__field {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+        to right,
+        rgba(23, 76, 60, 0.055) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(23, 76, 60, 0.055) 1px, transparent 1px);
+    background-size: 68px 68px;
+    -webkit-mask-image: radial-gradient(
+      118% 78% at 50% 0%,
+      #000 0%,
+      transparent 72%
+    );
+    mask-image: radial-gradient(118% 78% at 50% 0%, #000 0%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .hero__inner {
+    position: relative;
+  }
+
+  .hero__copy {
+    max-width: 46rem;
+  }
+
+  .hero__title {
+    font-size: var(--fs-display);
+    letter-spacing: -0.032em;
+    max-width: 19ch;
+  }
+
+  .hero__lede {
+    margin-top: 1.35rem;
+    font-size: var(--fs-lede);
+    line-height: 1.55;
+    color: var(--c-muted);
+    max-width: 56ch;
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.75rem;
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+  }
+
+  .hero__trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .hero__trust :global(svg) {
+    color: var(--c-green-700);
+    flex: none;
+  }
+
+  .hero__figure {
+    margin: clamp(2.75rem, 5vw, 4rem) 0 0;
+  }
+
+  /* --- Flow diagram --- */
+
+  .flow {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-areas:
+      'in'
+      'step1'
+      'hub'
+      'step2'
+      'out';
+    padding: clamp(1.1rem, 2.6vw, 1.9rem);
+    background: linear-gradient(180deg, var(--c-white), var(--c-surface));
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .flow__side--in {
+    grid-area: in;
+  }
+  .flow__side--out {
+    grid-area: out;
+  }
+  .flow__hub {
+    grid-area: hub;
+  }
+  .flow__step--1 {
+    grid-area: step1;
+  }
+  .flow__step--2 {
+    grid-area: step2;
+  }
+
+  .flow__label {
+    font-family: var(--font-heading);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .flow__label--out {
+    color: var(--c-green-900);
+  }
+
+  .flow__nodes {
+    display: grid;
+    gap: 0.55rem;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .node--loose {
+    border-style: dashed;
+    border-color: var(--c-line-strong);
+    background: color-mix(in srgb, var(--c-white) 70%, transparent);
+    box-shadow: none;
+    color: var(--c-muted);
+  }
+
+  .node--loose :global(svg) {
+    color: var(--c-muted);
+  }
+
+  .node--out {
+    border-color: var(--c-line);
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+
+  .node--out :global(svg) {
+    color: var(--c-green-700);
+  }
+
+  .flow__step {
+    display: flex;
+    justify-content: center;
+  }
+
+  .flow__rail {
+    display: none;
+  }
+
+  .flow__hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 1.1rem 1rem;
+    background: var(--c-ink);
+    border-radius: var(--r-lg);
+    box-shadow: 0 18px 34px -20px rgba(23, 76, 60, 0.65);
+    position: relative;
+  }
+
+  .flow__hub::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-signal);
+  }
+
+  .flow__hub-name {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--c-white);
+    margin-top: 0.4rem;
+  }
+
+  .flow__hub-sub {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-on-dark-muted);
+  }
+
+  .flow__hub :global(.logo) {
+    color: var(--c-signal);
+  }
+
+  .flow__hub :global(.logo__layer--1) {
+    color: #7cbfa2;
+  }
+
+  .flow__hub :global(.logo__layer--2) {
+    color: var(--c-white);
+  }
+
+  .flow__line,
+  .flow__pulse {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .flow__line {
+    stroke-width: 1.4;
+  }
+
+  .flow__pulse {
+    stroke: var(--c-signal);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.5 44;
+    animation: flow-pulse 3.6s linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .flow__pulse--out {
+    stroke: var(--c-green-700);
+  }
+
+  @keyframes flow-pulse {
+    from {
+      stroke-dashoffset: 44;
+    }
+    to {
+      stroke-dashoffset: -44;
+    }
+  }
+
+  @media (min-width: 620px) {
+    .flow__nodes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 980px) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr) clamp(52px, 7vw, 104px) minmax(
+          186px,
+          232px
+        ) clamp(52px, 7vw, 104px) minmax(0, 1fr);
+      grid-template-areas: 'in rail1 hub rail2 out';
+      align-items: stretch;
+      gap: 0;
+      padding: clamp(1.5rem, 2.4vw, 2.1rem);
+    }
+
+    .flow__nodes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.7rem;
+    }
+
+    .flow__side {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flow__side .flow__nodes {
+      flex: 1;
+      align-content: space-between;
+    }
+
+    .flow__side--out {
+      text-align: right;
+    }
+
+    .flow__side--out .node {
+      flex-direction: row-reverse;
+    }
+
+    .flow__step {
+      display: none;
+    }
+
+    .flow__rail {
+      display: block;
+      position: relative;
+      /* Align the curves with the node stack, ignoring the column label. */
+      margin-top: calc(var(--fs-xs) * 1.6 + 0.7rem);
+    }
+
+    .flow__rail--in {
+      grid-area: rail1;
+    }
+    .flow__rail--out {
+      grid-area: rail2;
+    }
+
+    .flow__rail svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .flow__hub {
+      margin-block: calc(var(--fs-xs) * 1.6 + 0.7rem) 0;
+      padding-block: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow__pulse {
+      display: none;
+    }
+  }
+</style>

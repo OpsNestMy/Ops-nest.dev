@@ -1,0 +1,320 @@
+---
+import Logo from './Logo.astro';
+import { NAV_LINKS, FORM_ANCHOR } from '../consts';
+---
+
+<header class="site-header" id="site-header" data-header>
+  <div class="container container--wide site-header__inner">
+    <a class="site-header__brand" href="/" aria-label="OpsNest — home">
+      <Logo size={30} />
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a
+      class="btn btn--sm site-header__cta"
+      href={FORM_ANCHOR}
+      data-event="header_cta_clicked"
+    >
+      Tell Us What&rsquo;s Slowing You Down
+    </a>
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span class="site-header__toggle-label">Menu</span>
+      <span class="site-header__bars" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden data-menu-panel>
+    <nav class="container" aria-label="Mobile">
+      <ul>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href} data-menu-link>
+                {link.label}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 3l5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        class="btn btn--primary btn--block mobile-menu__cta"
+        href={FORM_ANCHOR}
+        data-menu-link
+        data-event="header_cta_clicked"
+        data-event-location="mobile_menu"
+      >
+        Tell Us What&rsquo;s Slowing You Down
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--c-line);
+    background: color-mix(in srgb, var(--c-bg) 96%, transparent);
+  }
+
+  /* An open menu must never show page content through it. */
+  .site-header[data-open] {
+    background: var(--c-bg);
+    backdrop-filter: none;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--header-h);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    text-decoration: none;
+    margin-right: auto;
+    border-radius: var(--r-xs);
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.2vw, 1.9rem);
+  }
+
+  .site-header__nav a {
+    display: inline-block;
+    padding: 0.62rem 0;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--c-body);
+    text-decoration: none;
+    position: relative;
+  }
+
+  .site-header__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .site-header__nav a:hover {
+    color: var(--c-green-900);
+  }
+
+  .site-header__nav a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .site-header__cta {
+    display: none;
+  }
+
+  /* --- Mobile toggle --- */
+
+  .site-header__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem 0.4rem 0.9rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-pill);
+    color: var(--c-ink);
+    font-family: var(--font-heading);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--c-white);
+  }
+
+  .site-header__bars {
+    display: grid;
+    gap: 4px;
+    width: 16px;
+  }
+
+  .site-header__bars span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-green-900);
+    transition: transform var(--dur) var(--ease),
+      opacity var(--dur) var(--ease);
+  }
+
+  .site-header[data-open] .site-header__bars span:first-child {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .site-header[data-open] .site-header__bars span:last-child {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  /* --- Mobile panel --- */
+
+  .mobile-menu {
+    border-top: 1px solid var(--c-line);
+    background: var(--c-bg);
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 0.5rem 1.5rem;
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu li + li {
+    border-top: 1px solid var(--c-line-soft);
+  }
+
+  .mobile-menu a:not(.btn) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .mobile-menu a:not(.btn) svg {
+    color: var(--c-green-700);
+  }
+
+  .mobile-menu__cta {
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .site-header__nav,
+    .site-header__cta {
+      display: inline-flex;
+    }
+
+    .site-header__toggle,
+    .mobile-menu {
+      display: none !important;
+    }
+
+    .site-header__brand {
+      margin-right: clamp(1rem, 4vw, 3rem);
+    }
+
+    .site-header__nav {
+      margin-right: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header {
+      backdrop-filter: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+
+  if (header && toggle && panel) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      header.toggleAttribute('data-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Anchor links inside the panel must close it before scrolling.
+    panel.querySelectorAll('[data-menu-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Crossing into the desktop layout must not leave the body locked.
+    const desktop = window.matchMedia('(min-width: 900px)');
+    desktop.addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+
+    const onScroll = () => {
+      header.toggleAttribute('data-scrolled', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

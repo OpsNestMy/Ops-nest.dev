@@ -1,0 +1,206 @@
+---
+import Icon from './Icon.astro';
+
+const options = [
+  {
+    step: '01',
+    icon: 'sheet',
+    title: 'Keep using spreadsheets',
+    detail: null,
+    good: 'Cheap and flexible. You can change anything in a minute.',
+    strain:
+      'They become harder to control as operations become more complex — more tabs, more versions, more people editing the same cell.',
+  },
+  {
+    step: '02',
+    icon: 'layers',
+    title: 'Buy more software',
+    detail: ['CRM', 'Booking', 'Inventory', 'Reporting', 'Automation'],
+    good: 'Each one genuinely solves a problem.',
+    strain:
+      'Businesses can end up managing the software instead of the workflow — five subscriptions, five logins, and the connections between them still done by hand.',
+  },
+  {
+    step: '03',
+    icon: 'route',
+    title: 'Hire developers',
+    detail: null,
+    good: 'Highly customizable. Built exactly for you.',
+    strain:
+      'Traditional software projects can become more complicated and expensive than a small business requires.',
+  },
+] as const;
+---
+
+<section class="section section--surface" aria-labelledby="options-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">The usual response</p>
+      <h2 id="options-title">
+        So businesses usually do one of three things.
+      </h2>
+      <p>
+        Each of these is a reasonable choice in the right context. The problem
+        isn&rsquo;t the tools — it&rsquo;s the space between them.
+      </p>
+    </div>
+
+    <ul class="options grid" data-reveal-group="80">
+      {
+        options.map((option) => (
+          <li class="option reveal">
+            <div class="option__head">
+              <span class="option__step">{option.step}</span>
+              <span class="option__icon" aria-hidden="true">
+                <Icon name={option.icon} size={19} />
+              </span>
+            </div>
+
+            <h3 class="option__title">{option.title}</h3>
+
+            {option.detail && (
+              <ul class="option__chips">
+                {option.detail.map((chip) => (
+                  <li>{chip}</li>
+                ))}
+              </ul>
+            )}
+
+            <dl class="option__verdict">
+              <div class="option__row option__row--good">
+                <dt>Works because</dt>
+                <dd>{option.good}</dd>
+              </div>
+              <div class="option__row option__row--strain">
+                <dt>Where it strains</dt>
+                <dd>{option.strain}</dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .options {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    align-items: stretch;
+  }
+
+  .option {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.4rem, 2.4vw, 1.9rem);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    transition: border-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  .option:hover {
+    border-color: var(--c-line-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .option__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .option__step {
+    font-family: var(--font-heading);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--c-green-700);
+  }
+
+  .option__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-green-900);
+  }
+
+  .option__title {
+    font-size: var(--fs-h3);
+  }
+
+  .option__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+
+  .option__chips li {
+    padding: 0.24rem 0.6rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-xs);
+    background: var(--c-bg);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .option__verdict {
+    margin-top: 1.35rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line-soft);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .option__row dt {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-heading);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .option__row dt::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .option__row--good dt {
+    color: var(--c-green-900);
+  }
+
+  .option__row--good dt::before {
+    background: var(--c-green-700);
+  }
+
+  .option__row--strain dt {
+    color: #8a6a12;
+  }
+
+  .option__row--strain dt::before {
+    background: var(--c-signal);
+  }
+
+  .option__row dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--c-muted);
+  }
+</style>

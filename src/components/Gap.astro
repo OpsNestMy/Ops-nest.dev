@@ -1,0 +1,156 @@
+---
+import Logo from './Logo.astro';
+
+const tensions = [
+  'Large systems can be too much.',
+  'DIY systems can become too fragile.',
+  "Subscriptions continue even when half the features aren't being used.",
+  'Traditional custom development can be more than a small business needs.',
+] as const;
+---
+
+<section class="gap" aria-labelledby="gap-title">
+  <div class="container container--narrow gap__top">
+    <h2 id="gap-title" class="gap__title reveal">
+      Small businesses shouldn&rsquo;t have to choose between messy
+      spreadsheets and enterprise software.
+    </h2>
+
+    <ul class="gap__lines" data-reveal-group="90">
+      {tensions.map((line) => <li class="reveal">{line}</li>)}
+    </ul>
+
+    <div class="gap__pause" aria-hidden="true">
+      <span class="gap__rule"></span>
+    </div>
+
+    <p class="gap__turn reveal">There should be another option.</p>
+  </div>
+
+  <div class="container">
+    <div class="gap__reveal reveal">
+      <div class="gap__brand">
+        <Logo variant="mark" size={44} onDark />
+        <span class="gap__wordmark">OpsNest</span>
+      </div>
+
+      <p class="gap__statement">That&rsquo;s where OpsNest fits.</p>
+
+      <p class="gap__sub">
+        Between the spreadsheet you outgrew and the platform you don&rsquo;t
+        need — a system built to the size of your actual business.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gap {
+    padding-block: clamp(4.5rem, 9vw, 9rem) clamp(3.5rem, 6vw, 6rem);
+    position: relative;
+  }
+
+  .gap__top {
+    text-align: center;
+  }
+
+  .gap__title {
+    font-size: clamp(1.875rem, 1.25rem + 2.9vw, 3.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    max-width: 22ch;
+    margin-inline: auto;
+  }
+
+  .gap__lines {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .gap__lines li {
+    font-size: var(--fs-lede);
+    line-height: 1.5;
+    color: var(--c-muted);
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+
+  .gap__lines li:last-child {
+    border-bottom: 0;
+  }
+
+  /* Deliberate silence before the turn. */
+  .gap__pause {
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(2.75rem, 6vw, 4.5rem);
+  }
+
+  .gap__rule {
+    width: 1px;
+    height: clamp(48px, 8vw, 84px);
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--c-line-strong) 45%,
+      var(--c-green-700)
+    );
+  }
+
+  .gap__turn {
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 1.05rem + 1.4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.024em;
+    color: var(--c-green-900);
+  }
+
+  .gap__reveal {
+    margin-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding: clamp(2.25rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: var(--r-xl);
+    background: var(--c-ink);
+    background-image: radial-gradient(
+      110% 130% at 50% -10%,
+      rgba(47, 116, 95, 0.5) 0%,
+      transparent 60%
+    );
+    text-align: center;
+  }
+
+  .gap__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .gap__wordmark {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--c-white);
+  }
+
+  .gap__statement {
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 1.3rem + 3.2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--c-white);
+    text-wrap: balance;
+  }
+
+  .gap__sub {
+    margin: 1.35rem auto 0;
+    max-width: 46ch;
+    font-size: var(--fs-lede);
+    line-height: 1.55;
+    color: var(--c-on-dark-muted);
+  }
+</style>

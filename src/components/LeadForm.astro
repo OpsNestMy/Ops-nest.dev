@@ -1,0 +1,560 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { SITE } from '../consts';
+
+/**
+ * Turnstile is optional. Set PUBLIC_TURNSTILE_SITE_KEY (build-time) and
+ * TURNSTILE_SECRET_KEY (Cloudflare secret) to switch it on. With the key
+ * absent, no third-party script is loaded at all.
+ */
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+const reassurance = [
+  'We read every message ourselves — no sales sequence.',
+  'No obligation, and no pressure to buy a system you don&rsquo;t need.',
+  'If software isn&rsquo;t the right answer, we&rsquo;ll say so.',
+];
+---
+
+<section class="section section--dark lead" id="tell-us" aria-labelledby="lead-title">
+  <div class="container lead__inner">
+    <div class="lead__copy">
+      <p class="eyebrow">Tell us what&rsquo;s slowing you down</p>
+
+      <h2 id="lead-title" class="lead__title">
+        What&rsquo;s the one process in your business you wish would just run
+        itself?
+      </h2>
+
+      <p class="lead__lede">
+        Tell us what&rsquo;s happening today. We&rsquo;ll look at the workflow
+        and determine what could be simplified.
+      </p>
+
+      <ul class="lead__reassurance">
+        {
+          reassurance.map((item) => (
+            <li>
+              <Icon name="check" size={15} stroke={2.6} />
+              <span set:html={item} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="lead__direct">
+        Prefer email?{' '}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </div>
+
+    <div class="lead__panel">
+      <form
+        class="form"
+        id="lead-form"
+        action="/api/lead"
+        method="POST"
+        novalidate
+        data-lead-form
+      >
+        <div class="field">
+          <label for="lf-name">Name</label>
+          <input
+            id="lf-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            maxlength="120"
+            aria-describedby="lf-name-error"
+          />
+          <p class="field__error" id="lf-name-error" data-error></p>
+        </div>
+
+        <div class="field">
+          <label for="lf-email">Work email</label>
+          <input
+            id="lf-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            maxlength="200"
+            aria-describedby="lf-email-error"
+          />
+          <p class="field__error" id="lf-email-error" data-error></p>
+        </div>
+
+        <div class="field">
+          <label for="lf-business">Business name</label>
+          <input
+            id="lf-business"
+            name="business"
+            type="text"
+            autocomplete="organization"
+            required
+            maxlength="160"
+            aria-describedby="lf-business-error"
+          />
+          <p class="field__error" id="lf-business-error" data-error></p>
+        </div>
+
+        <div class="field">
+          <label for="lf-website">
+            Website <span class="field__optional">Optional</span>
+          </label>
+          <input
+            id="lf-website"
+            name="website"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            maxlength="200"
+            placeholder="yourbusiness.com"
+          />
+        </div>
+
+        <div class="field">
+          <label for="lf-does">What does your business do?</label>
+          <input
+            id="lf-does"
+            name="does"
+            type="text"
+            required
+            maxlength="300"
+            placeholder="e.g. Two-van plumbing company, mostly repeat residential work"
+            aria-describedby="lf-does-error"
+          />
+          <p class="field__error" id="lf-does-error" data-error></p>
+        </div>
+
+        <div class="field">
+          <label for="lf-problem">What&rsquo;s currently wasting your time?</label>
+          <textarea
+            id="lf-problem"
+            name="problem"
+            rows="6"
+            required
+            maxlength="4000"
+            placeholder="Describe the workflow as it happens today — who does what, where it gets stuck, and what has to be remembered manually."
+            aria-describedby="lf-problem-error"></textarea>
+          <p class="field__error" id="lf-problem-error" data-error></p>
+        </div>
+
+        {/* Spam trap — hidden from people, irresistible to bots. */}
+        <div class="field field--trap" aria-hidden="true">
+          <label for="lf-nickname">Do not fill this in</label>
+          <input
+            id="lf-nickname"
+            name="nickname"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <input type="hidden" name="loaded_at" value="" data-loaded-at />
+
+        {
+          turnstileKey && (
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileKey}
+              data-theme="light"
+            />
+          )
+        }
+
+        <button
+          class="btn btn--primary btn--block form__submit"
+          type="submit"
+          data-submit
+        >
+          <span data-submit-label>Show OpsNest My Workflow</span>
+          <Icon name="arrow" size={18} stroke={2} />
+        </button>
+
+        <p class="form__legal">
+          We use what you send only to reply to your inquiry. See our{' '}
+          <a href="/privacy">privacy notice</a>.
+        </p>
+
+        <p class="form__failure" data-form-error hidden role="alert"></p>
+      </form>
+
+      <div class="success" data-success hidden>
+        <span class="success__mark" aria-hidden="true">
+          <Logo variant="mark" size={40} />
+        </span>
+        <h3 class="success__title">Your workflow has reached the Nest.</h3>
+        <p class="success__body">
+          Thanks — we&rsquo;ll review what you&rsquo;ve shared and contact you at
+          the email provided.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  turnstileKey && (
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    />
+  )
+}
+
+<style>
+  .lead__inner {
+    display: grid;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .lead__title {
+    font-size: clamp(1.75rem, 1.25rem + 2.3vw, 2.875rem);
+    letter-spacing: -0.028em;
+    color: var(--c-white);
+    max-width: 18ch;
+  }
+
+  .lead__lede {
+    margin-top: 1.15rem;
+    font-size: var(--fs-lede);
+    line-height: 1.55;
+    color: var(--c-on-dark-muted);
+    max-width: 48ch;
+  }
+
+  .lead__reassurance {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--c-ink-line);
+  }
+
+  .lead__reassurance li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    color: var(--c-on-dark);
+  }
+
+  .lead__reassurance :global(svg) {
+    flex: none;
+    margin-top: 0.28em;
+    color: var(--c-signal);
+  }
+
+  .lead__direct {
+    margin-top: 1.75rem;
+    font-size: var(--fs-sm);
+    color: var(--c-on-dark-muted);
+  }
+
+  .lead__direct a {
+    color: var(--c-white);
+    font-weight: 600;
+    text-decoration-color: var(--c-signal);
+    text-decoration-thickness: 2px;
+  }
+
+  /* --- Panel --- */
+
+  .lead__panel {
+    position: relative;
+    background: var(--c-bg);
+    border-radius: var(--r-xl);
+    padding: clamp(1.4rem, 3.2vw, 2.4rem);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .form {
+    display: grid;
+    gap: 1.05rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-family: var(--font-heading);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--c-ink);
+    letter-spacing: -0.008em;
+  }
+
+  .field__optional {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--c-muted);
+    letter-spacing: 0;
+    margin-left: 0.35rem;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-sm);
+    background: var(--c-white);
+    color: var(--c-ink);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  .field textarea {
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #8b978f;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--c-green-700);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--c-green-900);
+    box-shadow: 0 0 0 3px rgba(23, 76, 60, 0.18);
+  }
+
+  .field input[aria-invalid='true'],
+  .field textarea[aria-invalid='true'] {
+    border-color: #b3341f;
+    background: #fdf6f4;
+  }
+
+  .field__error {
+    font-size: var(--fs-xs);
+    color: #9a2c1a;
+    font-weight: 600;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .field--trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__submit {
+    margin-top: 0.35rem;
+  }
+
+  .form__submit[aria-busy='true'] {
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .form__legal {
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+    color: var(--c-muted);
+    text-align: center;
+  }
+
+  .form__legal a {
+    color: var(--c-green-900);
+    font-weight: 600;
+  }
+
+  .form__failure {
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--r-sm);
+    background: #fdf1ee;
+    border: 1px solid #e8b9ad;
+    color: #8f2a18;
+    font-size: var(--fs-sm);
+  }
+
+  .form__failure[hidden] {
+    display: none;
+  }
+
+  /* --- Success --- */
+
+  .success {
+    text-align: center;
+    padding: clamp(2rem, 5vw, 3.5rem) 0.5rem;
+  }
+
+  .success[hidden] {
+    display: none;
+  }
+
+  .success__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 1.35rem;
+    border-radius: 50%;
+    background: var(--c-surface);
+  }
+
+  .success__title {
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+    color: var(--c-ink);
+  }
+
+  .success__body {
+    margin: 0.85rem auto 0;
+    max-width: 40ch;
+    color: var(--c-muted);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 980px) {
+    .lead__inner {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+
+    .lead__copy {
+      position: sticky;
+      top: calc(var(--header-h) + 2.5rem);
+    }
+  }
+</style>
+
+<script>
+  import { track } from '../scripts/analytics';
+  import { EVENTS } from '../consts';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
+  const panelSuccess = document.querySelector<HTMLElement>('[data-success]');
+  const failure = document.querySelector<HTMLElement>('[data-form-error]');
+  const submit = document.querySelector<HTMLButtonElement>('[data-submit]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-submit-label]');
+  const loadedAt = document.querySelector<HTMLInputElement>('[data-loaded-at]');
+
+  if (form && panelSuccess && failure && submit && submitLabel && loadedAt) {
+    loadedAt.value = String(Date.now());
+
+    const messages: Record<string, string> = {
+      name: 'Please tell us your name.',
+      email: 'Please enter an email address we can reply to.',
+      business: 'Please tell us the name of your business.',
+      does: 'A one-line description is enough.',
+      problem: 'Tell us what is taking up your time — even a rough description.',
+    };
+
+    const fields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input[required], textarea[required]'
+      )
+    );
+
+    const errorFor = (field: HTMLElement) =>
+      document.getElementById(`${field.id}-error`);
+
+    const validateField = (field: HTMLInputElement | HTMLTextAreaElement) => {
+      const box = errorFor(field);
+      const valid = field.checkValidity() && field.value.trim().length > 0;
+
+      field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      if (box) box.textContent = valid ? '' : messages[field.name] ?? 'Required.';
+      return valid;
+    };
+
+    let started = false;
+    form.addEventListener(
+      'input',
+      () => {
+        if (started) return;
+        started = true;
+        track(EVENTS.formStarted);
+      },
+      { once: false }
+    );
+
+    fields.forEach((field) => {
+      field.addEventListener('blur', () => {
+        if (field.dataset.touched) validateField(field);
+      });
+      field.addEventListener('input', () => {
+        field.dataset.touched = 'true';
+        if (field.getAttribute('aria-invalid') === 'true') validateField(field);
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      failure.hidden = true;
+
+      let firstInvalid: HTMLElement | null = null;
+      for (const field of fields) {
+        field.dataset.touched = 'true';
+        if (!validateField(field) && !firstInvalid) firstInvalid = field;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        firstInvalid.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+
+      submit.setAttribute('aria-busy', 'true');
+      submit.disabled = true;
+      submitLabel.textContent = 'Sending…';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+
+        const result = (await response.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+        };
+
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || 'Request failed');
+        }
+
+        track(EVENTS.formSubmitted);
+        form.hidden = true;
+        panelSuccess.hidden = false;
+        panelSuccess.setAttribute('tabindex', '-1');
+        panelSuccess.focus();
+      } catch {
+        failure.hidden = false;
+        failure.innerHTML =
+          'Something went wrong sending that. Please try again, or email us at <a href="mailto:opsnest.my@gmail.com">opsnest.my@gmail.com</a>.';
+        submit.removeAttribute('aria-busy');
+        submit.disabled = false;
+        submitLabel.textContent = 'Show OpsNest My Workflow';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,169 @@
+---
+import Icon from './Icon.astro';
+import { FORM_ANCHOR, EVENTS } from '../consts';
+
+const capabilities = [
+  {
+    icon: 'users',
+    title: 'Customer management',
+    body: 'Know your customers, history, activity and follow-ups.',
+  },
+  {
+    icon: 'target',
+    title: 'Sales & lead tracking',
+    body: 'Stop losing opportunities inside messages and spreadsheets.',
+  },
+  {
+    icon: 'route',
+    title: 'Automated follow-ups',
+    body: 'Know who needs contacting — and when.',
+  },
+  {
+    icon: 'chart',
+    title: 'Operations dashboards',
+    body: "See what's happening without manually compiling reports.",
+  },
+  {
+    icon: 'calendar-check',
+    title: 'Appointments & scheduling',
+    body: 'Connect bookings with customer records and workflows.',
+  },
+  {
+    icon: 'workflow',
+    title: 'Internal workflows',
+    body: 'Turn repetitive processes into structured flows.',
+  },
+  {
+    icon: 'alert',
+    title: 'Alerts & reminders',
+    body: 'Let the system remember instead of relying on people.',
+  },
+  {
+    icon: 'assistant',
+    title: 'AI business assistants',
+    body: 'Ask useful questions about your operating data in plain English, where it genuinely helps.',
+  },
+] as const;
+---
+
+<section
+  class="section section--surface"
+  id="what-we-build"
+  aria-labelledby="capabilities-title"
+>
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">What we build</p>
+      <h2 id="capabilities-title">
+        What could OpsNest build for your business?
+      </h2>
+      <p>
+        Not a feature list — the outcomes small businesses actually ask us for.
+        Most projects start with one of these.
+      </p>
+    </div>
+
+    <ul class="caps grid" data-reveal-group="50">
+      {
+        capabilities.map((cap) => (
+          <li class="cap reveal">
+            <span class="cap__icon" aria-hidden="true">
+              <Icon name={cap.icon} size={20} />
+            </span>
+            <h3 class="card__title">{cap.title}</h3>
+            <p class="card__body">{cap.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="caps__cta reveal">
+      <div>
+        <h3 class="caps__cta-title">Have another repetitive process?</h3>
+        <p class="caps__cta-body">
+          If it happens every week and someone has to remember it, it&rsquo;s
+          worth a conversation.
+        </p>
+      </div>
+      <a
+        class="btn btn--primary"
+        href={FORM_ANCHOR}
+        data-event={EVENTS.capabilitiesCta}
+      >
+        Tell Us About It
+        <Icon name="arrow" size={18} stroke={2} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .caps {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 258px), 1fr));
+  }
+
+  .cap {
+    padding: clamp(1.35rem, 2.2vw, 1.75rem);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    transition: border-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .cap:hover {
+    border-color: var(--c-green-700);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+  }
+
+  .cap__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 1rem;
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-green-900);
+    transition: background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .cap:hover .cap__icon {
+    background: var(--c-green-900);
+    color: var(--c-signal);
+  }
+
+  .caps__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px dashed var(--c-line-strong);
+    border-radius: var(--r-lg);
+    background: var(--c-white);
+  }
+
+  .caps__cta-title {
+    font-size: var(--fs-h3);
+  }
+
+  .caps__cta-body {
+    margin-top: 0.4rem;
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+    max-width: 46ch;
+  }
+
+  @media (max-width: 520px) {
+    .caps__cta :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

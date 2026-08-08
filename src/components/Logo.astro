@@ -1,0 +1,107 @@
+---
+/**
+ * OpsNest mark + wordmark.
+ *
+ * The mark is three strokes: an "O" arch over two nested arcs that read as
+ * layers of a nest. No bird, no twigs — just structure. It survives down to
+ * 16px because nothing is thinner than 3/32 of the viewBox.
+ */
+interface Props {
+  /** 'full' renders mark + wordmark, 'mark' renders the symbol alone. */
+  variant?: 'full' | 'mark';
+  /** Mark size in px. */
+  size?: number;
+  onDark?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'full',
+  size = 32,
+  onDark = false,
+  class: className = '',
+} = Astro.props;
+---
+
+<span class:list={['logo', onDark && 'logo--dark', className]}>
+  <svg
+    class="logo__mark"
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="3"
+    stroke-linecap="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path class="logo__arch" d="M6 18a10 10 0 0 1 20 0"></path>
+    <path class="logo__layer logo__layer--1" d="M7 19.5Q16 26.5 25 19.5"></path>
+    <path class="logo__layer logo__layer--2" d="M10.5 23Q16 27.5 21.5 23"></path>
+  </svg>
+  {
+    variant === 'full' && (
+      <span class="logo__word">
+        <span class="logo__word-ops">Ops</span><span class="logo__word-nest">
+          Nest
+        </span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-green-900);
+    line-height: 1;
+  }
+
+  .logo__mark {
+    flex: none;
+    overflow: visible;
+  }
+
+  .logo__layer--1 {
+    color: var(--c-green-700);
+  }
+
+  .logo__layer--2 {
+    color: var(--c-signal);
+  }
+
+  .logo__word {
+    font-family: var(--font-heading);
+    font-size: 1.3125rem;
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    white-space: nowrap;
+  }
+
+  .logo__word-ops {
+    color: var(--c-ink);
+  }
+
+  .logo__word-nest {
+    color: var(--c-green-900);
+  }
+
+  .logo--dark {
+    color: var(--c-on-dark);
+  }
+
+  .logo--dark .logo__layer--1 {
+    color: #6fae95;
+  }
+
+  .logo--dark .logo__word-ops {
+    color: var(--c-white);
+  }
+
+  .logo--dark .logo__word-nest {
+    color: #9ed3b9;
+  }
+</style>

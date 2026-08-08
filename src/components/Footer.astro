@@ -1,0 +1,132 @@
+---
+import Logo from './Logo.astro';
+import { SITE, NAV_LINKS } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container container--wide">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href="/" aria-label="OpsNest — home">
+          <Logo size={30} />
+        </a>
+        <p class="site-footer__tagline">{SITE.tagline}</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Footer">
+        <h2 class="sr-only">Footer navigation</h2>
+        <ul>
+          {
+            NAV_LINKS.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+          <li><a href="/#tell-us">Start a conversation</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copy">
+        &copy; {year} OpsNest. All rights reserved.
+      </p>
+
+      <ul class="site-footer__legal">
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    justify-content: space-between;
+    padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .site-footer__brand a {
+    display: inline-flex;
+    border-radius: var(--r-xs);
+  }
+
+  .site-footer__tagline {
+    margin-top: 0.9rem;
+    max-width: 34ch;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.014em;
+    color: var(--c-green-900);
+  }
+
+  .site-footer__nav ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .site-footer__nav a {
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--c-green-900);
+    text-decoration: underline;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-top: 1px solid var(--c-line);
+  }
+
+  .site-footer__copy,
+  .site-footer__legal {
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .site-footer__legal a {
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .site-footer__legal a:hover {
+    color: var(--c-green-900);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 640px) {
+    .site-footer__nav ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem 2.5rem;
+    }
+  }
+</style>
