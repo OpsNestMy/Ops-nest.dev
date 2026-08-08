@@ -1,16 +1,18 @@
 /**
  * POST /api/lead — the only server-side surface on the site.
  *
- * Runs as a Cloudflare Pages Function, so API keys stay in the Cloudflare
- * environment and never appear in the client bundle. The static site is
- * unchanged by which provider actually delivers the mail (see _lib/email.ts).
+ * API keys stay in the Cloudflare environment and never appear in the client
+ * bundle. The static site is unchanged by which provider actually delivers the
+ * mail (see email.ts).
  *
  * Works with and without JavaScript: a fetch request gets JSON back, a plain
  * form post gets a redirect to /thank-you.
  */
-import { sendLead, type EmailEnv, type LeadPayload } from '../_lib/email';
+import { sendLead, type EmailEnv, type LeadPayload } from './email';
 
-interface Env extends EmailEnv {
+export interface Env extends EmailEnv {
+  /** Static site in ./dist, bound by wrangler.jsonc. */
+  ASSETS: Fetcher;
   /** Optional: enables the Turnstile check when set (with the public key). */
   TURNSTILE_SECRET_KEY?: string;
   /** Optional: bind a KV namespace named RATE_LIMIT to throttle by IP. */
@@ -231,11 +233,11 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 }
 
 /** Single entry point: POST is the endpoint, everything else is refused. */
-export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+export async function handleLead(request: Request, env: Env): Promise<Response> {
   if (request.method === 'POST') return handlePost(request, env);
 
   return new Response('Method Not Allowed', {
     status: 405,
     headers: { Allow: 'POST', 'Cache-Control': 'no-store' },
   });
-};
+}

@@ -1,5 +1,5 @@
-# Local secrets for `wrangler pages dev` — copy to `.dev.vars` (git-ignored).
-# In production these are set in the Cloudflare Pages dashboard instead.
+# Local secrets for `npm run preview` — copy to `.dev.vars` (git-ignored).
+# In production these are set in the Cloudflare dashboard instead.
 
 # --- Email delivery (choose one provider) ---------------------------------
 
@@ -23,6 +23,6 @@ LEAD_TO_EMAIL=opsnest.my@gmail.com
 
 # --- Optional: Cloudflare Turnstile ---------------------------------------
 # Set BOTH to switch the anti-spam widget on. The public key must also be
-# present at build time (PUBLIC_TURNSTILE_SITE_KEY in the Pages build env).
+# present at build time (PUBLIC_TURNSTILE_SITE_KEY in the Worker build env).
 # PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAA...
 # TURNSTILE_SECRET_KEY=0x4AAAAAAA...

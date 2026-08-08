@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ops-nest-dev",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-01-01",
+
+  // The built site. Assets are served directly by Cloudflare's edge, so the
+  // Worker below only runs for routes that aren't files in ./dist.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Serves dist/404.html for unknown paths.
+    "not_found_handling": "404-page",
+    // Guarantees the form endpoint reaches the Worker instead of falling
+    // through to static-asset handling.
+    "run_worker_first": ["/api/*"]
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

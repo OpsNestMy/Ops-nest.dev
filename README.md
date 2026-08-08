@@ -5,9 +5,10 @@ Marketing site and lead-generation funnel for OpsNest.
 > Custom business systems built around the way your business actually works.
 > **Built for you. Owned by you.**
 
-Static Astro site, no UI framework, no client-side router. One server-side
-surface: a Cloudflare Pages Function that receives the inquiry form and emails
-it. Total shipped JavaScript is roughly **3 KB gzipped**.
+Static Astro site, no UI framework, no client-side router. Deployed as a
+**Cloudflare Worker with static assets**: the pages are served straight from the
+edge, and a small Worker handles exactly one route — the inquiry form endpoint,
+which emails submissions. Total shipped JavaScript is roughly **3 KB gzipped**.
 
 ---
 
@@ -18,10 +19,10 @@ it. Total shipped JavaScript is roughly **3 KB gzipped**.
 | **Local development** | `npm run dev` → http://localhost:4321 |
 | **Production build** | `npm run build` |
 | **Build output directory** | `dist` |
-| **Preview the build** | `npm run preview` (static only — no form endpoint) |
-| **Preview with the form working** | `npx wrangler pages dev dist` → http://localhost:8788 |
+| **Preview the real thing** | `npm run build && npm run preview` → http://localhost:8787 |
+| **Deploy from your machine** | `npm run deploy` |
 | **Node version** | 20.3+ or 22+ |
-| **Framework** | Astro 5, static output |
+| **Framework** | Astro 5, static output, on a Cloudflare Worker |
 
 ```bash
 npm install
@@ -38,7 +39,7 @@ npm run dev
 4. [Environment variables](#environment-variables)
 5. [Email setup](#email-setup)
 6. [Spam prevention](#spam-prevention)
-7. [Deploying to Cloudflare Pages](#deploying-to-cloudflare-pages)
+7. [Deploying to Cloudflare](#deploying-to-cloudflare)
 8. [Custom domain](#custom-domain)
 9. [Analytics](#analytics)
 10. [Accessibility](#accessibility)
@@ -51,14 +52,14 @@ npm run dev
 
 ```
 .
-├── functions/                    # Cloudflare Pages Functions (server side)
-│   ├── _lib/
-│   │   └── email.ts              # Provider adapter — swap providers here only
-│   ├── api/
-│   │   └── lead.ts               # POST /api/lead
+├── wrangler.jsonc                # Worker config: entry point + ./dist assets
+├── worker/                       # Server side — the only non-static code
+│   ├── index.ts                  # Entry: /api/lead → handler, else ASSETS
+│   ├── lead.ts                   # POST /api/lead
+│   ├── email.ts                  # Provider adapter — swap providers here only
 │   └── tsconfig.json
 ├── public/                       # Copied verbatim to dist/
-│   ├── _headers                  # Security + caching headers for Pages
+│   ├── _headers                  # Security + caching headers
 │   ├── favicon.svg / .ico
 │   ├── apple-touch-icon.png
 │   ├── icon-192.png / icon-512.png
@@ -182,25 +183,25 @@ leave a field you've already touched. Errors are announced through
 ### Request flow
 
 ```
-Browser ──POST /api/lead──▶ Pages Function (functions/api/lead.ts)
+Browser ──POST /api/lead──▶ Worker (worker/lead.ts)
                              │  honeypot → time trap → Turnstile (optional)
                              │  → rate limit (optional) → validation
                              ▼
-                           sendLead()  (functions/_lib/email.ts)
+                           sendLead()  (worker/email.ts)
                              │
                              ├─ Resend API ──▶ opsnest.my@gmail.com
                              └─ or any webhook (Zapier / Make / n8n / custom)
 ```
 
 The frontend knows only the URL `/api/lead`. **Changing email provider means
-editing `functions/_lib/email.ts` and nothing else** — no component changes, no
-rebuild of the form, no new field names.
+editing `worker/email.ts` and nothing else** — no component changes, no rebuild
+of the form, no new field names.
 
 ---
 
 ## Environment variables
 
-Set these in **Cloudflare Pages → Settings → Variables and secrets**. Nothing
+Set these in the Worker → **Settings → Variables and secrets**. Nothing
 here is exposed to the browser except `PUBLIC_TURNSTILE_SITE_KEY`, which is
 public by design.
 
@@ -212,16 +213,16 @@ public by design.
 | `EMAIL_PROVIDER` | Plaintext | No | `resend` or `webhook`. Auto-detected otherwise |
 | `LEAD_WEBHOOK_URL` | Secret | Yes* | Alternative to Resend |
 | `LEAD_WEBHOOK_TOKEN` | Secret | No | Bearer token for the webhook |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Plaintext, **build-time** | No | Enables the Turnstile widget |
+|  `PUBLIC_TURNSTILE_SITE_KEY` | Plaintext, **build-time** | No | Enables the Turnstile widget |
 | `TURNSTILE_SECRET_KEY` | Secret | No | Verifies Turnstile server-side |
 
 \* You need **either** `RESEND_API_KEY` **or** `LEAD_WEBHOOK_URL`. With neither,
 the endpoint returns a 502 and the form shows its `mailto:` fallback.
 
 For local testing, copy `.dev.vars.example` to `.dev.vars` (git-ignored) and run
-`npx wrangler pages dev dist`.
+`npm run preview`.
 
-> `PUBLIC_TURNSTILE_SITE_KEY` is read at **build** time, so it must be set as a
+>  `PUBLIC_TURNSTILE_SITE_KEY` is read at **build** time, so it must be set as a
 > build environment variable and the site must be rebuilt for it to take effect.
 > The other variables are read at request time and apply immediately.
 
@@ -233,7 +234,7 @@ For local testing, copy `.dev.vars.example` to `.dev.vars` (git-ignored) and run
 
 1. Create an account at [resend.com](https://resend.com).
 2. **API Keys → Create API Key**, sending permission only. Copy it once.
-3. In Cloudflare Pages → Settings → Variables and secrets, add
+3. In the Worker → Settings → Variables and secrets, add
    `RESEND_API_KEY` as an **encrypted** secret for Production (and Preview if
    you want the form live on preview branches).
 4. Redeploy, or wait for the next deploy. Secrets apply at request time, so an
@@ -270,7 +271,7 @@ Four layers, ordered cheapest-first, none of which inconvenience a real visitor:
 3. **Turnstile** *(optional)* — set both Turnstile variables to enable. Without
    them, no third-party script loads at all.
 4. **Rate limiting** *(optional)* — bind a KV namespace named `RATE_LIMIT` in
-   Pages → Settings → Functions → KV namespace bindings. Caps one IP at 5
+   the Worker → Settings → Bindings → KV namespace. Caps one IP at 5
    submissions per hour. Inactive and harmless if the binding is absent.
 
 Server-side validation runs regardless: required fields, length caps, and email
@@ -278,7 +279,7 @@ format are re-checked on the server, never trusting the client.
 
 ---
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare
 
 ### 1. Push to GitHub
 
@@ -291,37 +292,42 @@ git remote add origin git@github.com:YOUR-ACCOUNT/opsnest-website.git
 git push -u origin main
 ```
 
-### 2. Create the Pages project
+### 2. Create the Worker
 
-Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**,
-choose the repository, then use these settings:
+Cloudflare dashboard → **Workers & Pages → Create application → Import a
+repository**, choose the repository, then set:
 
 | Setting | Value |
 |---|---|
-| Framework preset | Astro |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 | Root directory | *(leave blank)* |
-| Node version | `22` (add `NODE_VERSION=22` if the default is older) |
+
+`wrangler.jsonc` supplies everything else: the entry point (`worker/index.ts`),
+the assets directory (`./dist`), and the `run_worker_first` rule that guarantees
+`/api/lead` reaches the Worker rather than static-asset handling.
+
+The Worker name in `wrangler.jsonc` (`ops-nest-dev`) must match the Cloudflare
+project name, or the deploy creates a second Worker.
 
 ### 3. Add your secrets
 
-Settings → **Variables and secrets** → add `RESEND_API_KEY` (see
+Settings → **Variables and secrets** → add `RESEND_API_KEY` as a **Secret** (see
 [Email setup](#email-setup)). Redeploy.
 
-### 4. Confirm the Function is live
-
-Cloudflare picks up `/functions` from the repository root automatically — it is
-**not** inside `dist`, and it needs no adapter because the site itself stays
-fully static. After the first deploy, check **Deployments → Functions** lists
-`/api/lead`, then submit the real form once and confirm the email arrives.
+### 4. Confirm the endpoint is live
 
 ```bash
-# quick check against the deployed site
 curl -i https://ops-nest.dev/api/lead        # expect 405 Method Not Allowed
 ```
 
-Every push to `main` redeploys. Pull requests get preview URLs automatically.
+A 404 there means the Worker isn't handling the route — check that
+`wrangler.jsonc` was deployed and the deploy command ran. Then submit the real
+form once and confirm the email arrives.
+
+Every push to `main` redeploys.
+
+**Deploying without Git**, if you ever need to: `npm run deploy`.
 
 ---
 
@@ -329,7 +335,7 @@ Every push to `main` redeploys. Pull requests get preview URLs automatically.
 
 Assumes `ops-nest.dev` is registered and its nameservers point at Cloudflare.
 
-1. Pages project → **Custom domains → Set up a custom domain** → `ops-nest.dev`.
+1. Worker → **Domains & Routes → Add → Custom domain** → `ops-nest.dev`.
 2. Repeat for `www.ops-nest.dev` if you want it to resolve.
 3. Cloudflare creates the DNS records and issues the certificate automatically
    (a few minutes).
@@ -337,6 +343,10 @@ Assumes `ops-nest.dev` is registered and its nameservers point at Cloudflare.
    Rules → `www.ops-nest.dev/*` → `https://ops-nest.dev/$1`, 301. The site's
    canonical tags, sitemap and Open Graph URLs all use the apex domain.
 5. SSL/TLS mode: **Full (strict)**.
+
+`.dev` is on the HSTS preload list, so browsers refuse plain HTTP outright. If
+the site looks broken in the first minutes after attaching the domain, the
+certificate is still issuing — wait rather than reconfigure.
 
 The `site` value in `astro.config.mjs` (`https://ops-nest.dev`) drives canonical
 URLs, the sitemap and social metadata. If the domain ever changes, change it
