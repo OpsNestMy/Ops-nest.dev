@@ -1,0 +1,107 @@
+---
+/**
+ * Mobile-only WhatsApp bar. Appears once the hero CTA has scrolled away, and
+ * steps aside while the contact section (which has its own CTA) is on screen.
+ */
+import Icon from './Icon.astro';
+import { EVENTS, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<aside class="sticky" data-sticky aria-label={d.sticky.cta}>
+  <p class="sticky__price mono">{d.sticky.price}</p>
+  <a
+    class="sticky__btn"
+    href={waLink(SITE.phone.e164, d.whatsappDefault)}
+    target="_blank"
+    rel="noopener"
+    data-event={EVENTS.whatsapp}
+    data-event-location="sticky"
+  >
+    <Icon name="chat" size={18} />
+    {d.sticky.cta}
+  </a>
+</aside>
+
+<style>
+  .sticky {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+    border-radius: 999px;
+    background: var(--deep);
+    color: var(--white);
+    box-shadow: var(--lift-3);
+    transform: translateY(150%);
+    transition: transform 600ms var(--ease-spring);
+  }
+
+  .sticky.is-shown {
+    transform: none;
+  }
+
+  .sticky__price {
+    font-size: 0.875rem;
+    color: #d6e2dc;
+  }
+
+  .sticky__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.2rem;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--ink);
+    font-family: var(--f-display);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 960px) {
+    .sticky {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky]');
+  const hero = document.querySelector<HTMLElement>('.hero__ctas');
+  const contact = document.getElementById('contact');
+
+  if (bar && 'IntersectionObserver' in window) {
+    let pastHero = !hero;
+    let atContact = false;
+    const sync = () => bar.classList.toggle('is-shown', pastHero && !atContact);
+
+    if (hero) {
+      new IntersectionObserver(([e]) => {
+        pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+        sync();
+      }).observe(hero);
+    }
+    if (contact) {
+      new IntersectionObserver(([e]) => {
+        atContact = e.isIntersecting;
+        sync();
+      }, { rootMargin: '0px 0px -30% 0px' }).observe(contact);
+    }
+    sync();
+  }
+</script>

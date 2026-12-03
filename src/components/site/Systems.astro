@@ -1,0 +1,1443 @@
+---
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, type Lang } from '../../consts';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const s = d.systems;
+const b = s.mock.board;
+const q = s.mock.quote;
+const m = s.mock.dash;
+
+/* Board layout: [techIndex, dayIndex, jobIndex, time] */
+const boardJobs: Array<[number, number, number, string]> = [
+  [0, 0, 0, '9:00'],
+  [0, 2, 1, '2:30'],
+  [0, 4, 4, '11:00'],
+  [1, 1, 2, '10:00'],
+  [1, 3, 3, '9:30'],
+  [2, 0, 5, '3:00'],
+  [2, 2, 6, '10:30'],
+  [2, 5, 7, '9:00'],
+];
+
+const quoteRows = [
+  { no: 'Q-2026-011', total: 'RM 320.00', status: 0 },
+  { no: 'Q-2026-012', total: 'RM 1,180.00', status: 0 },
+  { no: 'Q-2026-013', total: 'RM 260.00', status: 1 },
+];
+
+const lines = [
+  { qty: 3, price: 70 },
+  { qty: 1, price: 180 },
+  { qty: 1, price: 60 },
+];
+const rm = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`;
+const total = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+
+const bars = [11, 14, 12, 16, 13, 18, 2];
+const maxBar = Math.max(...bars);
+const services = [46, 28, 12];
+const overdue = ['RM 1,250.00', 'RM 980.00', 'RM 920.00'];
+---
+
+<section class="systems section" id={ANCHORS.systems} aria-labelledby="systems-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="systems-title" class="h-section">{s.title}</h2>
+      <p class="lede">{s.lead}</p>
+    </div>
+
+    <div class="sys" data-systems>
+      <div class="sys__tabs" role="tablist" aria-label={s.tabsLabel} aria-orientation="vertical">
+        {
+          s.items.map((item, i) => (
+            <button
+              class="sys__tab"
+              role="tab"
+              id={`tab-${item.id}`}
+              aria-controls={`panel-${item.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-event={EVENTS.systemTab}
+              data-event-system={item.id}
+            >
+              <span class="sys__tab-icon">
+                <Icon name={(['calendar', 'doc', 'chart'] as const)[i]} size={20} />
+              </span>
+              <span class="sys__tab-text">
+                <span class="sys__tab-short">{item.tab}</span>
+                <span class="sys__tab-name">{item.name}</span>
+                <span class="sys__tab-sum">{item.summary}</span>
+              </span>
+              <span class="sys__tab-bar" aria-hidden="true" />
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="sys__panels">
+        {
+          s.items.map((item, i) => (
+            <div
+              class="sys__panel"
+              role="tabpanel"
+              id={`panel-${item.id}`}
+              aria-labelledby={`tab-${item.id}`}
+              tabindex="0"
+              data-panel={item.id}
+              hidden={i !== 0}
+            >
+              <p class="sys__panel-sum">{item.summary}</p>
+
+              <div class="mock-wrap" data-cursor-label={s.sample}>
+                {item.id === 'bookings' && (
+                  <div class="mock window" aria-hidden="true">
+                    <div class="window__bar">
+                      <span class="window__dots"><i /><i /><i /></span>
+                      <span class="window__title">{b.title}</span>
+                      <span class="mono mock__muted">{b.week}</span>
+                      <span class="tag-sample">{s.sample}</span>
+                    </div>
+                    <div class="bd">
+                      <div class="bd__grid">
+                        <span />
+                        {b.days.map((day) => (
+                          <span class="bd__day">{day}</span>
+                        ))}
+                        {b.techs.map((tech, ti) => (
+                          <>
+                            <span class="bd__tech">
+                              <span class="dot" style={`--hue:${[155, 40, 200][ti]}`}>{tech[0]}</span>
+                              {tech}
+                            </span>
+                            {b.days.map((_, di) => {
+                              const job = boardJobs.find(([t, dd]) => t === ti && dd === di);
+                              const isIncoming = ti === 1 && di === 5;
+                              return (
+                                <span class:list={['bd__cell', isIncoming && 'bd__cell--target']}>
+                                  {job && (
+                                    <span class="chip" style={`--d:${(ti * 6 + di) * 40}ms`}>
+                                      <span class="chip__time mono">{job[3]}</span>
+                                      <span class="chip__name">{b.jobs[job[2]]}</span>
+                                      <span class="redact" />
+                                    </span>
+                                  )}
+                                  {isIncoming && (
+                                    <span class="chip chip--new">
+                                      <span class="chip__time mono">10:00</span>
+                                      <span class="chip__name">{b.incomingJob}</span>
+                                      <span class="redact" />
+                                    </span>
+                                  )}
+                                </span>
+                              );
+                            })}
+                          </>
+                        ))}
+                      </div>
+                      <div class="toast">
+                        <span class="toast__icon"><Icon name="calendar" size={14} /></span>
+                        <span>
+                          <span class="toast__title">{b.incoming}</span>
+                          <span class="toast__sub">{b.incomingJob}</span>
+                        </span>
+                      </div>
+                      <div class="bd__foot">
+                        <span class="bd__legend"><i />{b.incoming}</span>
+                        <span class="remind">
+                          <Icon name="chat" size={13} />
+                          {b.remind}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {item.id === 'quotes' && (
+                  <div class="mock mock--split" data-quote>
+                    <div class="window qs" aria-hidden="true">
+                      <div class="window__bar">
+                        <span class="window__dots"><i /><i /><i /></span>
+                        <span class="window__title">{q.sheetTitle}</span>
+                        <span class="tag-sample">{s.sample}</span>
+                      </div>
+                      <table class="qs__table">
+                        <thead>
+                          <tr>
+                            {q.cols.map((c) => (
+                              <th>{c}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {quoteRows.map((r) => (
+                            <tr>
+                              <td class="mono">{r.no}</td>
+                              <td><span class="redact" /></td>
+                              <td class="mono">{r.total}</td>
+                              <td><span class:list={['pill', r.status === 0 && 'pill--ok']}>{q.statuses[r.status]}</span></td>
+                            </tr>
+                          ))}
+                          <tr class="qs__active">
+                            <td class="mono" data-doc-no>Q-2026-014</td>
+                            <td><span class="redact" /></td>
+                            <td class="mono">{rm(total)}</td>
+                            <td>
+                              <span class="pill pill--draft" data-row-status data-draft={q.statuses[2]} data-sent={q.statuses[1]}>
+                                {q.statuses[2]}
+                              </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="doc">
+                      <div class="doc__head" aria-hidden="true">
+                        <div class="doc__brand">
+                          <span class="doc__logo" />
+                          <span>{q.yourCompany}</span>
+                        </div>
+                        <div class="doc__meta mono">
+                          <span class="doc__type" data-doc-type data-quote={q.docQuote} data-invoice={q.docInvoice}>
+                            {q.docQuote}
+                          </span>
+                          <span data-doc-no2>Q-2026-014</span>
+                          <span>04/12/2026</span>
+                          <span data-doc-term data-quote={`${q.valid} ${q.validValue}`} data-invoice={`${q.due} ${q.dueValue}`}>
+                            {q.valid} {q.validValue}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="doc__rule" aria-hidden="true" />
+                      <div class="doc__to" aria-hidden="true">
+                        <span class="doc__label mono">{q.billTo}</span>
+                        <span class="redact" style="width:46%" />
+                        <span class="redact" style="width:64%" />
+                      </div>
+                      <table class="doc__items" aria-hidden="true">
+                        <thead>
+                          <tr>
+                            <th>{q.item}</th>
+                            <th>{q.qty}</th>
+                            <th>{q.amount}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {lines.map((l, i) => (
+                            <tr>
+                              <td>{q.lines[i]}</td>
+                              <td class="mono">{l.qty}</td>
+                              <td class="mono">{rm(l.qty * l.price)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td colspan="2">{q.total}</td>
+                            <td class="mono">{rm(total)}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                      <button class="doc__convert" type="button" aria-pressed="false" data-convert>
+                        <span class="doc__convert-icon">
+                          <Icon name="doc" size={16} />
+                        </span>
+                        <span data-convert-label data-off={q.convert} data-on={q.converted}>
+                          {q.convert}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {item.id === 'dashboard' && (
+                  <div class="mock window dash" aria-hidden="true">
+                    <div class="dash__bar">
+                      <svg viewBox="0 0 100 87.3" class="dash__mark">
+                        <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" style="stroke:var(--mint)" />
+                        <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" style="stroke:var(--amber)" />
+                        <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" style="stroke:#fff" />
+                      </svg>
+                      <span class="dash__title">{m.title}</span>
+                      <span class="tag-sample tag-sample--dark">{s.sample}</span>
+                    </div>
+                    <div class="dash__kpis">
+                      <div class="kpi">
+                        <span class="kpi__label">{m.jobs}</span>
+                        <span class="kpi__value mono" data-count="86">86</span>
+                      </div>
+                      <div class="kpi">
+                        <span class="kpi__label">{m.collected}</span>
+                        <span class="kpi__value mono">RM <span data-count="18420" data-format="money">18,420</span></span>
+                      </div>
+                      <div class="kpi">
+                        <span class="kpi__label">{m.outstanding}</span>
+                        <span class="kpi__value mono">RM <span data-count="3150" data-format="money">3,150</span></span>
+                      </div>
+                      <div class="kpi kpi--alert">
+                        <span class="kpi__label">{m.overdue}</span>
+                        <span class="kpi__value mono">
+                          <span data-count="3">3</span> <small>{m.overdueUnit}</small>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="dash__body">
+                      <div class="dash__chart">
+                        <p class="dash__h">{m.byDay}</p>
+                        <div class="bars">
+                          {bars.map((v, i) => (
+                            <span class="bar" style={`--h:${(v / maxBar) * 100}%;--i:${i}`}>
+                              <span class="bar__fill" />
+                              <span class="bar__label">{m.days[i]}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div class="dash__side">
+                        <p class="dash__h">{m.topServices}</p>
+                        <ul class="svc">
+                          {services.map((v, i) => (
+                            <li style={`--w:${(v / services[0]) * 100}%;--i:${i}`}>
+                              <span class="svc__name">{m.services[i]}</span>
+                              <span class="svc__n mono">{v}</span>
+                              <span class="svc__bar" />
+                            </li>
+                          ))}
+                        </ul>
+                        <p class="dash__h">{m.overdue}</p>
+                        <ul class="owe">
+                          {overdue.map((amt) => (
+                            <li>
+                              <span class="redact" />
+                              <span class="mono">{amt}</span>
+                              <span class="owe__btn">
+                                <Icon name="chat" size={11} />
+                                {m.remind}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <ul class="sys__points">
+                {item.points.map((p) => (
+                  <li>
+                    <Icon name="check" size={16} />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="sys__proof">
+      <svg viewBox="0 0 100 87.3" aria-hidden="true" focusable="false">
+        <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" style="stroke:var(--sage)"></path>
+        <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" style="stroke:var(--amber)"></path>
+        <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" style="stroke:var(--forest)"></path>
+      </svg>
+      <span>{s.proof}</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .sys {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.62fr) minmax(0, 1.38fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+
+  /* ---------------- Tabs ---------------- */
+
+  .sys__tabs {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .sys__tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    padding: 1.1rem 1.15rem 1.2rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    text-align: left;
+    color: var(--ink);
+    overflow: hidden;
+    transition: background-color 400ms var(--ease-out);
+  }
+
+  .sys__tab:hover {
+    background: rgb(234 240 236 / 0.6);
+  }
+
+  .sys__tab[aria-selected='true'] {
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px var(--stone-soft),
+      var(--lift-1);
+  }
+
+  .sys__tab-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--mist);
+    color: var(--forest);
+    transition:
+      background-color 400ms var(--ease-out),
+      color 400ms var(--ease-out);
+  }
+
+  .sys__tab[aria-selected='true'] .sys__tab-icon {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .sys__tab-text {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .sys__tab-short {
+    display: none;
+  }
+
+  .sys__tab-name {
+    font-family: var(--f-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    padding-top: 0.45rem;
+  }
+
+  .sys__tab-sum {
+    display: grid;
+    grid-template-rows: 0fr;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    opacity: 0;
+    transition:
+      grid-template-rows 500ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+    overflow: hidden;
+    max-height: 0;
+  }
+
+  .sys__tab[aria-selected='true'] .sys__tab-sum {
+    opacity: 1;
+    max-height: 12rem;
+    transition:
+      max-height 700ms var(--ease-out),
+      opacity 500ms var(--ease-out) 120ms;
+  }
+
+  /* Amber lift under the active tab. */
+  .sys__tab-bar {
+    position: absolute;
+    left: 1.15rem;
+    right: 1.15rem;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--amber);
+    transform: scaleX(0);
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .sys__tab[aria-selected='true'] .sys__tab-bar {
+    transform: scaleX(1);
+  }
+
+  /* ---------------- Panels ---------------- */
+
+  .sys__panels {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .sys__panel {
+    display: grid;
+    gap: 2rem;
+    border-radius: var(--r-lg);
+  }
+
+  .sys__panel[hidden] {
+    display: none;
+  }
+
+  .sys__panel.is-entering .mock-wrap {
+    animation: panel-in 700ms var(--ease-out);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+  }
+
+  .sys__panel-sum {
+    display: none;
+  }
+
+  .mock-wrap {
+    position: relative;
+    padding: clamp(1rem, 0.5rem + 2.5cqi, 2.5rem);
+    border-radius: var(--r-xl);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgb(111 174 149 / 0.16), transparent 60%),
+      var(--mist);
+  }
+
+  /* The mock scales as one unit: every size inside is in em. */
+  .mock {
+    font-size: clamp(8.5px, 1.95cqi, 13.5px);
+  }
+
+  .mock__muted {
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  .sys__points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem 2rem;
+  }
+
+  .sys__points li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .sys__points :global(svg) {
+    margin-top: 0.2rem;
+    color: var(--sage);
+  }
+
+  /* ---------------- Board mock ---------------- */
+
+  .bd {
+    position: relative;
+    padding: 1.2em;
+  }
+
+  .bd__grid {
+    display: grid;
+    grid-template-columns: 7.2em repeat(6, minmax(0, 1fr));
+    gap: 0.45em;
+  }
+
+  .bd__day {
+    padding: 0.2em 0.4em 0.5em;
+    font-weight: 600;
+    font-size: 0.9em;
+    color: var(--muted);
+  }
+
+  .bd__tech {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+
+  .dot {
+    display: inline-grid;
+    place-items: center;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 50%;
+    background: hsl(var(--hue) 35% 88%);
+    color: hsl(var(--hue) 45% 28%);
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 0.8em;
+    flex: none;
+  }
+
+  .bd__cell {
+    position: relative;
+    min-height: 5.6em;
+    border-radius: 0.6em;
+    background: #f5f6f1;
+  }
+
+  .bd__cell--target {
+    outline: 1.5px dashed transparent;
+    transition: outline-color 400ms;
+  }
+
+  .chip {
+    position: absolute;
+    inset: 0.3em;
+    display: grid;
+    align-content: start;
+    gap: 0.2em;
+    padding: 0.45em 0.5em;
+    border-radius: 0.5em;
+    background: var(--white);
+    border-left: 0.22em solid var(--sage);
+    box-shadow: var(--lift-1);
+    font-size: 0.82em;
+    line-height: 1.25;
+  }
+
+  .chip__time {
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+
+  .chip__name {
+    font-weight: 600;
+  }
+
+  .chip .redact {
+    width: 70%;
+  }
+
+  .chip--new {
+    border-left-color: var(--amber);
+    box-shadow: 0 0 0 2px rgb(244 197 66 / 0.55), var(--lift-1);
+  }
+
+  .toast {
+    position: absolute;
+    right: 1.2em;
+    top: -0.4em;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.75em 1em;
+    border-radius: 0.8em;
+    background: var(--ink);
+    color: var(--white);
+    box-shadow: var(--lift-2);
+    font-size: 0.95em;
+    line-height: 1.3;
+  }
+
+  .toast__icon {
+    display: grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--ink);
+  }
+
+  .toast__title {
+    display: block;
+    font-weight: 600;
+  }
+
+  .toast__sub {
+    display: block;
+    color: var(--muted-dark);
+    font-size: 0.9em;
+  }
+
+  .bd__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-top: 1em;
+    padding-top: 0.9em;
+    border-top: 1px solid var(--stone-soft);
+  }
+
+  .bd__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--muted);
+    font-size: 0.88em;
+  }
+
+  .bd__legend i {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 0.2em;
+    background: var(--amber);
+  }
+
+  .remind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.55em 0.9em;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 0.9em;
+    box-shadow: var(--lift-2);
+  }
+
+  /* Board animation, played each time the panel is shown. */
+  :global(.js) [data-panel='bookings'] .chip:not(.chip--new) {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  :global(.js) [data-panel='bookings'] :is(.toast, .remind) {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  :global(.js) [data-panel='bookings'] .chip--new {
+    opacity: 0;
+    transform: translate(40%, -140%) scale(0.85);
+  }
+
+  [data-panel='bookings'].is-playing .chip:not(.chip--new) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms var(--ease-out) var(--d),
+      transform 600ms var(--ease-out) var(--d);
+  }
+
+  [data-panel='bookings'].is-playing .toast {
+    opacity: 1;
+    transform: none;
+    transition: all 600ms var(--ease-spring) 700ms;
+  }
+
+  [data-panel='bookings'].is-playing .bd__cell--target {
+    outline-color: var(--amber);
+    transition-delay: 1100ms;
+  }
+
+  [data-panel='bookings'].is-playing .chip--new {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 400ms var(--ease-out) 1600ms,
+      transform 900ms var(--ease-spring) 1600ms;
+  }
+
+  [data-panel='bookings'].is-playing .remind {
+    opacity: 1;
+    transform: none;
+    transition: all 600ms var(--ease-spring) 2500ms;
+  }
+
+  /* ---------------- Quote mock ---------------- */
+
+  .mock--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1.4em;
+    align-items: start;
+  }
+
+  .qs__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+
+  .qs__table th {
+    padding: 0.7em 0.8em;
+    border-bottom: 1px solid var(--stone-soft);
+    background: #fcfcf9;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.88em;
+    text-align: left;
+  }
+
+  .qs__table td {
+    padding: 0.75em 0.8em;
+    border-bottom: 1px solid var(--stone-soft);
+    white-space: nowrap;
+  }
+
+  .qs__table .redact {
+    width: 4.5em;
+  }
+
+  .qs__active td {
+    background: rgb(244 197 66 / 0.12);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    background: var(--stone-soft);
+    color: var(--muted);
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .pill--ok {
+    background: var(--mist);
+    color: var(--forest);
+  }
+
+  .pill--draft {
+    background: rgb(244 197 66 / 0.3);
+    color: #6a5410;
+  }
+
+  .doc {
+    position: relative;
+    padding: 1.7em 1.6em 1.5em;
+    border-radius: 0.5em;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgb(23 76 60 / 0.06),
+      var(--lift-3);
+    font-size: 0.95em;
+    transform: rotate(1.2deg);
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .mock-wrap:hover .doc {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  .doc__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+  }
+
+  .doc__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 0.95em;
+    letter-spacing: -0.01em;
+  }
+
+  .doc__logo {
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 0.45em;
+    background: repeating-linear-gradient(-45deg, #c9d3ce 0 3px, #d9e1dd 3px 6px);
+  }
+
+  .doc__meta {
+    display: grid;
+    justify-items: end;
+    gap: 0.15em;
+    font-size: 0.78em;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .doc__type {
+    color: var(--forest);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 1.1em;
+  }
+
+  .doc__rule {
+    height: 2px;
+    margin: 1em 0 1.1em;
+    border-radius: 2px;
+    background: var(--forest);
+  }
+
+  .doc__to {
+    display: grid;
+    gap: 0.45em;
+    margin-bottom: 1.2em;
+  }
+
+  .doc__label {
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .doc__items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+
+  .doc__items th {
+    padding: 0.5em 0;
+    border-bottom: 1px solid var(--stone);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.85em;
+    text-align: left;
+  }
+
+  .doc__items :is(th, td):not(:first-child) {
+    text-align: right;
+  }
+
+  .doc__items td {
+    padding: 0.55em 0;
+    border-bottom: 1px solid var(--stone-soft);
+  }
+
+  .doc__items tfoot td {
+    padding-top: 0.8em;
+    border: 0;
+    font-weight: 700;
+  }
+
+  .doc__items tfoot .mono {
+    font-size: 1.15em;
+    color: var(--forest);
+  }
+
+  .doc__convert {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-top: 1.2em;
+    padding: 0.6em 1.1em 0.6em 0.6em;
+    border: 0;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 1em;
+    transition:
+      background-color 400ms var(--ease-out),
+      transform 300ms var(--ease-out);
+  }
+
+  .doc__convert:hover {
+    transform: translateY(-2px);
+  }
+
+  .doc__convert-icon {
+    display: grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .doc__convert[aria-pressed='true'] {
+    background: var(--sage);
+  }
+
+  .doc.is-flipping {
+    animation: flip 700ms var(--ease-in-out);
+  }
+
+  @keyframes flip {
+    40% {
+      transform: rotate(0deg) rotateY(14deg) scale(0.98);
+    }
+  }
+
+  /* ---------------- Dashboard mock ---------------- */
+
+  .dash__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.9em 1.2em;
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .dash__mark {
+    width: 1.8em;
+    overflow: visible;
+  }
+
+  .dash__mark path {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+
+  .dash__title {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.1em;
+  }
+
+  .tag-sample--dark {
+    background: rgb(255 255 255 / 0.12);
+    color: var(--white);
+  }
+
+  .dash__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--forest);
+    color: var(--white);
+    padding: 0 1.2em 1.2em;
+    gap: 0.8em;
+  }
+
+  .kpi {
+    display: grid;
+    gap: 0.3em;
+    padding: 0.8em 0.9em;
+    border-radius: 0.7em;
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .kpi__label {
+    font-family: var(--f-mono);
+    font-size: 0.72em;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mint);
+  }
+
+  .kpi__value {
+    font-size: 1.45em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .kpi__value small {
+    font-size: 0.55em;
+    letter-spacing: 0;
+  }
+
+  .kpi--alert .kpi__value {
+    color: var(--amber);
+  }
+
+  .dash__body {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.4em;
+    padding: 1.3em 1.2em 1.4em;
+  }
+
+  .dash__h {
+    margin-bottom: 0.8em;
+    font-weight: 600;
+    font-size: 0.92em;
+    color: var(--muted);
+  }
+
+  .dash__side .dash__h:not(:first-child) {
+    margin-top: 1.2em;
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-items: end;
+    gap: 0.7em;
+    height: 12em;
+    padding-bottom: 1.6em;
+    border-bottom: 1px solid var(--stone);
+  }
+
+  .bar {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .bar__fill {
+    width: 100%;
+    height: var(--h);
+    border-radius: 0.4em 0.4em 0.15em 0.15em;
+    background: var(--sage);
+    transform-origin: bottom;
+  }
+
+  .bar:nth-child(6) .bar__fill {
+    background: var(--forest);
+  }
+
+  .bar__label {
+    position: absolute;
+    left: 50%;
+    bottom: -1.6em;
+    translate: -50% 0;
+    font-size: 0.78em;
+    color: var(--muted);
+  }
+
+  .svc {
+    display: grid;
+    gap: 0.6em;
+  }
+
+  .svc li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3em;
+    font-size: 0.88em;
+  }
+
+  .svc__bar {
+    grid-column: 1 / -1;
+    height: 0.45em;
+    border-radius: 1em;
+    background: linear-gradient(var(--sage), var(--sage)) no-repeat left / var(--w) 100%, var(--stone-soft);
+  }
+
+  .owe {
+    display: grid;
+    gap: 0.45em;
+  }
+
+  .owe li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.6em;
+    font-size: 0.86em;
+  }
+
+  .owe__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.25em 0.6em;
+    border-radius: 999px;
+    background: var(--mist);
+    color: var(--forest);
+    font-weight: 600;
+    font-size: 0.9em;
+  }
+
+  :global(.js) [data-panel='dashboard'] .bar__fill {
+    transform: scaleY(0);
+  }
+
+  [data-panel='dashboard'].is-playing .bar__fill {
+    transform: none;
+    transition: transform 900ms var(--ease-out) calc(200ms + var(--i) * 70ms);
+  }
+
+  :global(.js) [data-panel='dashboard'] .svc__bar {
+    background-size: 0% 100%, auto;
+  }
+
+  [data-panel='dashboard'].is-playing .svc__bar {
+    background-size: var(--w) 100%, auto;
+    transition: background-size 1000ms var(--ease-out) calc(500ms + var(--i) * 120ms);
+  }
+
+  /* ---------------- Proof line ---------------- */
+
+  .systems {
+    padding-bottom: calc(var(--section) * 0.7);
+  }
+
+  .sys__proof {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 44rem;
+    margin: clamp(3rem, 2rem + 3vw, 5rem) auto 0;
+    padding: 1.1rem 1.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--stone);
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    color: var(--forest);
+  }
+
+  .sys__proof svg {
+    width: 2.1rem;
+    flex: none;
+    overflow: visible;
+  }
+
+  .sys__proof path {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+
+  /* ---------------- Responsive ---------------- */
+
+  @media (max-width: 960px) {
+    .sys {
+      grid-template-columns: 1fr;
+    }
+
+    .sys__tabs {
+      position: static;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter) 0.5rem;
+    }
+
+    .sys__tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sys__tab {
+      flex: none;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 1rem 0.45rem 0.45rem;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1.5px var(--stone);
+    }
+
+    .sys__tab[aria-selected='true'] {
+      background: var(--forest);
+      color: var(--white);
+      box-shadow: none;
+    }
+
+    .sys__tab-icon {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .sys__tab[aria-selected='true'] .sys__tab-icon {
+      background: rgb(255 255 255 / 0.15);
+    }
+
+    .sys__tab-name,
+    .sys__tab-sum,
+    .sys__tab-bar {
+      display: none;
+    }
+
+    .sys__tab-short {
+      display: block;
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+
+    .sys__panel-sum {
+      display: block;
+      color: var(--muted);
+      max-width: 40rem;
+    }
+
+    .sys__panel {
+      gap: 1.5rem;
+    }
+  }
+
+  @container (max-width: 560px) {
+    .mock--split {
+      grid-template-columns: 1fr;
+    }
+
+    .mock--split .qs {
+      display: none;
+    }
+
+    .mock {
+      font-size: clamp(9px, 2.7cqi, 13px);
+    }
+
+    .doc {
+      transform: none;
+    }
+
+    .dash__kpis {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .dash__body {
+      grid-template-columns: 1fr;
+    }
+
+    .bd__grid {
+      grid-template-columns: 5.6em repeat(6, minmax(0, 1fr));
+    }
+
+    .chip {
+      font-size: 0.72em;
+    }
+
+    .toast {
+      top: auto;
+      bottom: 4.6em;
+      right: 0.8em;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sys__points {
+      grid-template-columns: 1fr;
+    }
+
+    .sys__proof {
+      border-radius: var(--r-lg);
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-systems]');
+
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const play = (panel: HTMLElement) => {
+      panel.classList.remove('is-playing');
+      // Restart the CSS sequence on every visit.
+      void panel.offsetWidth;
+      panel.classList.add('is-playing');
+      countUp(panel);
+    };
+
+    const countUp = (panel: HTMLElement) => {
+      panel.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
+        const money = el.dataset.format === 'money';
+        const fmt = (n: number) => (money ? Math.round(n).toLocaleString('en-MY') : String(Math.round(n)));
+        if (reduced) {
+          el.textContent = fmt(target);
+          return;
+        }
+        const start = performance.now();
+        const dur = 1300;
+        const step = (now: number) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(target * eased);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    };
+
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+        if (on) {
+          panels[i].classList.add('is-entering');
+          window.setTimeout(() => panels[i].classList.remove('is-entering'), 700);
+          play(panels[i]);
+          if (focus) tab.focus();
+          // Keep the active pill in view on the mobile scroller.
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        }
+      });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowDown: 1,
+          ArrowRight: 1,
+          ArrowUp: -1,
+          ArrowLeft: -1,
+        };
+        if (e.key in keys) {
+          e.preventDefault();
+          select((i + keys[e.key] + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          select(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          select(tabs.length - 1, true);
+        }
+      });
+    });
+
+    // Play the first panel when the section scrolls into view.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        const current = panels.find((p) => !p.hidden);
+        if (current) play(current);
+        io.disconnect();
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(root);
+
+    // Quote to invoice, both ways.
+    const quote = root.querySelector<HTMLElement>('[data-quote]');
+    const convert = quote?.querySelector<HTMLButtonElement>('[data-convert]');
+    if (quote && convert) {
+      const doc = quote.querySelector<HTMLElement>('.doc')!;
+      const label = convert.querySelector<HTMLElement>('[data-convert-label]')!;
+      const type = quote.querySelector<HTMLElement>('[data-doc-type]')!;
+      const term = quote.querySelector<HTMLElement>('[data-doc-term]')!;
+      const nos = quote.querySelectorAll<HTMLElement>('[data-doc-no], [data-doc-no2]');
+      const status = quote.querySelector<HTMLElement>('[data-row-status]')!;
+
+      convert.addEventListener('click', () => {
+        const toInvoice = convert.getAttribute('aria-pressed') !== 'true';
+        convert.setAttribute('aria-pressed', String(toInvoice));
+        doc.classList.remove('is-flipping');
+        void doc.offsetWidth;
+        doc.classList.add('is-flipping');
+        window.setTimeout(
+          () => {
+            label.textContent = toInvoice ? label.dataset.on! : label.dataset.off!;
+            type.textContent = toInvoice ? type.dataset.invoice! : type.dataset.quote!;
+            term.textContent = toInvoice ? term.dataset.invoice! : term.dataset.quote!;
+            nos.forEach((n) => (n.textContent = toInvoice ? 'INV-2026-014' : 'Q-2026-014'));
+            status.textContent = toInvoice ? status.dataset.sent! : status.dataset.draft!;
+            status.classList.toggle('pill--draft', !toInvoice);
+          },
+          reduced ? 0 : 280
+        );
+      });
+    }
+  }
+</script>

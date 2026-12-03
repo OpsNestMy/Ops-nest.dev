@@ -1,57 +1,15 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Icon from '../components/Icon.astro';
-import { FORM_ANCHOR } from '../consts';
+import Notice from '../components/site/Notice.astro';
+import { t } from '../i18n';
+
+const d = t('en');
 ---
 
-<Layout
-  title="Page not found — OpsNest"
-  description="That page doesn't exist. Here's the way back."
-  noindex
->
-  <section class="section notfound">
-    <div class="container container--narrow notfound__inner">
-      <p class="eyebrow">404</p>
-      <h1>That page isn&rsquo;t in the nest.</h1>
-      <p class="lede">
-        The link is broken or the page has moved. The homepage explains
-        everything OpsNest does, and the form below it is the fastest way to
-        reach us.
-      </p>
-      <div class="notfound__ctas">
-        <a class="btn" href="/">
-          Go to the homepage
-          <Icon name="arrow" size={18} stroke={2} />
-        </a>
-        <a class="btn btn--ghost" href={FORM_ANCHOR}>Tell us what you need</a>
-      </div>
-    </div>
-  </section>
-</Layout>
-
-<style>
-  .notfound {
-    padding-block: clamp(4rem, 10vw, 8rem);
-  }
-
-  .notfound__inner {
-    text-align: center;
-  }
-
-  .notfound h1 {
-    font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem);
-  }
-
-  .notfound .lede {
-    margin: 1.15rem auto 0;
-    max-width: 48ch;
-  }
-
-  .notfound__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
-    margin-top: 2rem;
-  }
-</style>
+<Notice
+  lang="en"
+  title={d.notFound.title}
+  description={d.meta.description}
+  heading={d.notFound.heading}
+  body={d.notFound.body}
+  back={d.notFound.back}
+/>

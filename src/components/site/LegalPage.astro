@@ -1,0 +1,103 @@
+---
+import Site from '../../layouts/Site.astro';
+import { SITE, type Lang } from '../../consts';
+import { LEGAL } from '../../i18n/legal';
+
+interface Props {
+  lang: Lang;
+  doc: keyof typeof LEGAL;
+}
+
+const { lang, doc } = Astro.props;
+const page = LEGAL[doc][lang];
+
+const escape = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Fill placeholders; the email becomes a link. Input is our own copy, escaped first anyway. */
+const fill = (s: string) =>
+  escape(s)
+    .replaceAll('{legal}', SITE.legalName)
+    .replaceAll('{ssm}', `${SITE.ssm.number} (${SITE.ssm.legacy})`)
+    .replaceAll('{domain}', `<strong>${SITE.domain}</strong>`)
+    .replaceAll('{email}', `<a href="mailto:${SITE.email}">${SITE.email}</a>`);
+
+const paths = { en: `/${doc}`, ms: `/ms/${doc}` };
+---
+
+<Site lang={lang} title={page.metaTitle} description={page.description} paths={paths}>
+  <article class="legal wrap">
+    <header class="legal__head">
+      <h1 class="h-section">{page.title}</h1>
+      <p class="legal__date">{page.updatedLabel}: {page.updated}</p>
+    </header>
+
+    <div class="legal__body">
+      {
+        page.sections.map((section) => (
+          <section>
+            {section.heading && <h2>{section.heading}</h2>}
+            {section.list && (
+              <ul>
+                {section.list.map((item) => (
+                  <li set:html={fill(item)} />
+                ))}
+              </ul>
+            )}
+            {section.paragraphs?.map((p) => (
+              <p set:html={fill(p)} />
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </article>
+</Site>
+
+<style>
+  .legal {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--section);
+  }
+
+  .legal__head {
+    display: grid;
+    gap: 1rem;
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--stone);
+  }
+
+  .legal__date {
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  .legal__body {
+    display: grid;
+    gap: 2.25rem;
+    max-width: 42rem;
+  }
+
+  .legal__body section {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .legal__body h2 {
+    font-size: var(--t-md);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .legal__body ul {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .legal__body li::marker {
+    color: var(--sage);
+  }
+</style>

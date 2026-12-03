@@ -1,0 +1,467 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, HOME, SITE, type Lang } from '../../consts';
+import { t, otherLang } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+  /** Path of this page in the other language. Defaults to its home page. */
+  altHref?: string;
+}
+
+const { lang, altHref } = Astro.props;
+const d = t(lang);
+const home = HOME[lang];
+const other = otherLang(lang);
+const switchHref = altHref ?? HOME[other];
+
+const links = [
+  { label: d.nav.systems, href: `${home}#${ANCHORS.systems}` },
+  { label: d.nav.process, href: `${home}#${ANCHORS.process}` },
+  { label: d.nav.pricing, href: `${home}#${ANCHORS.pricing}` },
+  { label: d.nav.faq, href: `${home}#${ANCHORS.faq}` },
+];
+
+const wa = waLink(SITE.phone.e164, d.whatsappDefault);
+---
+
+<header class="hdr" data-header>
+  <div class="hdr__inner wrap">
+    <a class="hdr__brand" href={home} aria-label={d.a11y.home}>
+      <Logo height={28} animate />
+    </a>
+
+    <nav class="hdr__nav" aria-label={d.a11y.mainNav}>
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a class="hdr__link" href={l.href}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hdr__actions">
+      <a
+        class="lang"
+        href={switchHref}
+        hreflang={other}
+        lang={other}
+        data-lang-switch
+        data-event={EVENTS.langSwitch}
+        data-event-to={other}
+        aria-label={d.a11y.switchTo}
+      >
+        <span class="lang__opt" aria-current="true">{d.nav.langCurrent}</span>
+        <span class="lang__opt">{d.nav.langShort}</span>
+        <span class="lang__thumb" aria-hidden="true"></span>
+      </a>
+
+      <Button
+        href={wa}
+        external
+        size="sm"
+        icon="chat"
+        class="hdr__cta"
+        data-event={EVENTS.whatsapp}
+        data-event-location="header"
+      >
+        {d.nav.whatsapp}
+      </Button>
+
+      <button
+        class="hdr__menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-open
+      >
+        <Icon name="menu" size={22} />
+        <span class="sr-only">{d.a11y.menu}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="mobile-menu" data-theme="dark" data-menu hidden>
+    <div class="sheet__top wrap">
+      <Logo height={26} tone="dark" />
+      <button class="sheet__close" type="button" data-menu-close>
+        <Icon name="close" size={22} />
+        <span class="sr-only">{d.a11y.close}</span>
+      </button>
+    </div>
+    <nav class="sheet__nav wrap" aria-label={d.a11y.menuNav}>
+      <ul>
+        {
+          links.map((l, i) => (
+            <li style={`--i:${i}`}>
+              <a href={l.href} data-menu-link>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="sheet__foot wrap">
+      <Button
+        href={wa}
+        external
+        variant="amber"
+        size="lg"
+        icon="chat"
+        data-event={EVENTS.whatsapp}
+        data-event-location="menu"
+      >
+        {d.nav.whatsapp}
+      </Button>
+      <a class="sheet__lang" href={switchHref} hreflang={other} lang={other} data-lang-switch>
+        {d.a11y.switchTo}
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    view-transition-name: site-header;
+    transition:
+      background-color 400ms var(--ease-out),
+      box-shadow 400ms var(--ease-out);
+  }
+
+  .hdr.is-scrolled {
+    background: rgb(250 250 246 / 0.82);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow: 0 1px 0 var(--stone);
+  }
+
+  .hdr__inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 4.75rem;
+    transition: height 400ms var(--ease-out);
+  }
+
+  .hdr.is-scrolled .hdr__inner {
+    height: 4rem;
+  }
+
+  .hdr__brand {
+    display: inline-flex;
+    padding-block: 0.25rem;
+    border-radius: 8px;
+  }
+
+  .hdr__nav {
+    margin-left: auto;
+  }
+
+  .hdr__nav ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .hdr__link {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: var(--f-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 250ms var(--ease-out);
+  }
+
+  .hdr__link::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.3rem;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--amber);
+    translate: -50% 0;
+    scale: 0;
+    transition: scale 350ms var(--ease-spring);
+  }
+
+  .hdr__link:hover::after,
+  .hdr__link.is-active::after {
+    scale: 1;
+  }
+
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Language switch: a two-position pill with a sliding thumb. */
+  .lang {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.25rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--stone);
+    text-decoration: none;
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    isolation: isolate;
+  }
+
+  .lang__opt {
+    position: relative;
+    z-index: 1;
+    padding: 0.3rem 0.6rem;
+    text-align: center;
+    color: var(--muted);
+    transition: color 300ms var(--ease-out);
+  }
+
+  .lang__opt[aria-current] {
+    color: var(--white);
+  }
+
+  .lang__thumb {
+    position: absolute;
+    z-index: 0;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc(50% - 0.25rem);
+    border-radius: 999px;
+    background: var(--forest);
+    transition: translate 450ms var(--ease-spring);
+  }
+
+  .lang:hover .lang__thumb,
+  .lang.is-switching .lang__thumb {
+    translate: 100% 0;
+  }
+
+  .lang:hover .lang__opt[aria-current],
+  .lang.is-switching .lang__opt[aria-current] {
+    color: var(--muted);
+  }
+
+  .lang:hover .lang__opt:not([aria-current]),
+  .lang.is-switching .lang__opt:not([aria-current]) {
+    color: var(--white);
+  }
+
+  .hdr__menu {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--stone);
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .hdr__nav,
+    .hdr :global(.hdr__cta) {
+      display: none;
+    }
+
+    .hdr__actions {
+      margin-left: auto;
+    }
+
+    .hdr__menu {
+      display: grid;
+    }
+  }
+
+  /* Mobile sheet */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding-block: 1rem 2rem;
+    background: var(--deep);
+    clip-path: circle(0% at calc(100% - 2.5rem) 2.4rem);
+    transition: clip-path 650ms var(--ease-in-out);
+  }
+
+  .sheet[hidden] {
+    display: none;
+  }
+
+  .sheet.is-open {
+    clip-path: circle(150% at calc(100% - 2.5rem) 2.4rem);
+  }
+
+  .sheet__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.5rem;
+  }
+
+  .sheet__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--white);
+  }
+
+  .sheet__nav {
+    align-self: center;
+  }
+
+  .sheet__nav a {
+    display: block;
+    padding-block: 0.6rem;
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: clamp(2.25rem, 9vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .sheet__nav li {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 700ms var(--ease-out);
+    transition-delay: calc(180ms + var(--i) * 60ms);
+  }
+
+  .sheet.is-open .sheet__nav li {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sheet__foot {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .sheet__lang {
+    color: var(--mint);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const sheet = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Highlight the nav link for the section in view.
+    const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('.hdr__link'));
+    const targets = links
+      .map((a) => document.getElementById(a.hash.slice(1)))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (targets.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            links.forEach((a) => a.classList.toggle('is-active', a.hash === `#${entry.target.id}`));
+          }
+        },
+        { rootMargin: '-45% 0px -50% 0px' }
+      );
+      targets.forEach((el) => io.observe(el));
+    }
+  }
+
+  // Language switch keeps the section you were reading.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
+    a.addEventListener('click', () => {
+      if (location.hash && !a.hash) a.hash = location.hash;
+      a.classList.add('is-switching');
+    });
+  });
+
+  if (sheet && openBtn && closeBtn) {
+    let lastFocus: HTMLElement | null = null;
+
+    const open = () => {
+      lastFocus = document.activeElement as HTMLElement;
+      sheet.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      openBtn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => sheet.classList.add('is-open'));
+      });
+      closeBtn.focus();
+    };
+
+    const close = () => {
+      sheet.classList.remove('is-open');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.documentElement.style.overflow = '';
+      const done = () => {
+        sheet.hidden = true;
+      };
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) done();
+      else window.setTimeout(done, 650);
+      lastFocus?.focus();
+    };
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    sheet.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', close));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) close();
+    });
+    window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => {
+      if (e.matches && !sheet.hidden) close();
+    });
+
+    // Keep Tab inside the open sheet.
+    sheet.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const focusables = Array.from(
+        sheet.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+      );
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  }
+</script>

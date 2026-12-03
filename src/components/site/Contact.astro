@@ -1,0 +1,544 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, HOME, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contact;
+const f = c.form;
+const wa = waLink(SITE.phone.e164, d.whatsappDefault);
+const privacyHref = lang === 'ms' ? '/ms/privacy' : '/privacy';
+const trades = [...d.trades, d.plan.otherTrade];
+---
+
+<section class="contact section" id={ANCHORS.contact} data-theme="dark" aria-labelledby="contact-title">
+  <div class="contact__grid wrap">
+    <div class="contact__lead">
+      <h2 id="contact-title" class="contact__title">{c.title}</h2>
+      <p class="lede">{c.lead}</p>
+
+      <Button
+        href={wa}
+        external
+        variant="amber"
+        size="lg"
+        icon="chat"
+        magnetic
+        class="contact__wa"
+        data-event={EVENTS.whatsapp}
+        data-event-location="contact"
+      >
+        {c.whatsappCta}
+      </Button>
+
+      <dl class="contact__lines">
+        <div>
+          <dt>{c.whatsappLabel}</dt>
+          <dd class="mono">
+            <a href={wa} target="_blank" rel="noopener">{SITE.phone.display}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>{c.emailLabel}</dt>
+          <dd class="mono"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="formcard" data-form-card>
+      <p class="formcard__title">{c.formToggle}</p>
+
+      <form
+        class="lead"
+        method="POST"
+        action="/api/lead"
+        novalidate
+        data-lead-form
+        data-errors={JSON.stringify(f.errors)}
+        data-sending={f.sending}
+        data-failed={f.failed}
+      >
+        <input type="hidden" name="lang" value={lang} />
+        <input type="hidden" name="loaded_at" value="" data-loaded-at />
+        <div class="hp" aria-hidden="true">
+          <label for="nickname">Nickname</label>
+          <input id="nickname" name="nickname" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="f-name">{f.name}</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="f-name-error" />
+          <p class="field__error" id="f-name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-phone">{f.phone}</label>
+            <input
+              id="f-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder={f.phonePlaceholder}
+              required
+              maxlength="20"
+              pattern="[+0-9 ()\-]{8,20}"
+              aria-describedby="f-phone-error"
+            />
+            <p class="field__error" id="f-phone-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">
+              {f.email} <span class="field__opt">{f.optional}</span>
+            </label>
+            <input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" aria-describedby="f-email-error" />
+            <p class="field__error" id="f-email-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-business">{f.business}</label>
+            <input id="f-business" name="business" type="text" autocomplete="organization" required maxlength="160" aria-describedby="f-business-error" />
+            <p class="field__error" id="f-business-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-trade">{f.trade}</label>
+            <div class="select">
+              <select id="f-trade" name="trade" required aria-describedby="f-trade-error">
+                <option value="">{f.tradePlaceholder}</option>
+                {trades.map((tr) => <option value={tr}>{tr}</option>)}
+              </select>
+            </div>
+            <p class="field__error" id="f-trade-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-problem">{f.problem}</label>
+          <textarea
+            id="f-problem"
+            name="problem"
+            rows="4"
+            required
+            maxlength="4000"
+            placeholder={f.problemPlaceholder}
+            aria-describedby="f-problem-error"></textarea>
+          <p class="field__error" id="f-problem-error" aria-live="polite"></p>
+        </div>
+
+        <p class="lead__fail" role="alert" hidden data-form-fail></p>
+
+        <div class="lead__foot">
+          <button class="btn btn--lg" type="submit" data-submit>
+            <span class="btn__label" data-submit-label>{f.submit}</span>
+            <svg class="btn__arc" viewBox="0 0 36 10" aria-hidden="true"><path d="M3 3 Q18 13 33 3" pathLength="1"></path></svg>
+          </button>
+          <p class="lead__privacy">
+            {f.privacy} <a href={privacyHref}>{f.privacyLink}</a>
+          </p>
+        </div>
+      </form>
+
+      <div class="success" hidden tabindex="-1" data-success>
+        <svg class="success__mark" viewBox="0 0 100 87.3" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" style="stroke:var(--sage)"></path>
+          <path pathLength="1" d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" style="stroke:var(--amber)"></path>
+          <path pathLength="1" d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" style="stroke:var(--forest)"></path>
+        </svg>
+        <p class="success__title">{f.successTitle}</p>
+        <p>{f.successBody}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--deep);
+    overflow: clip;
+  }
+
+  .contact__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+
+  .contact__lead {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+    position: sticky;
+    top: 7rem;
+  }
+
+  .contact__title {
+    font-size: var(--t-xl);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  .contact__lines {
+    display: grid;
+    gap: 1.1rem;
+    margin: 1rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    width: 100%;
+  }
+
+  .contact__lines dt {
+    color: var(--mint);
+    font-size: var(--t-xs);
+    font-weight: 600;
+  }
+
+  .contact__lines dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--t-lg);
+  }
+
+  .contact__lines a {
+    color: var(--white);
+    text-decoration: none;
+    background-image: linear-gradient(var(--amber), var(--amber));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 500ms var(--ease-out);
+  }
+
+  .contact__lines a:hover {
+    background-size: 100% 2px;
+  }
+
+  /* Form card: light, so fields read as fields. */
+  .formcard {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--r-xl);
+    background: var(--canvas);
+    color: var(--ink);
+    box-shadow: var(--lift-3);
+  }
+
+  .formcard__title {
+    margin-bottom: 1.5rem;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--t-md);
+    letter-spacing: -0.02em;
+  }
+
+  .formcard :focus-visible {
+    outline-color: var(--sage);
+  }
+
+  .lead {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .field label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+
+  .field__opt {
+    margin-left: 0.25rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--white);
+    box-shadow: inset 0 0 0 1.5px var(--stone);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: box-shadow 250ms var(--ease-out);
+    appearance: none;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+
+  .field :is(input, textarea, select)::placeholder {
+    color: #8b978f;
+  }
+
+  .field :is(input, textarea, select):hover {
+    box-shadow: inset 0 0 0 1.5px #c9d3ce;
+  }
+
+  .field :is(input, textarea, select):focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--forest),
+      0 0 0 4px rgb(47 116 95 / 0.15);
+  }
+
+  .field [aria-invalid='true'] {
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  .select {
+    position: relative;
+  }
+
+  .select::after {
+    content: '';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--forest);
+    border-bottom: 2px solid var(--forest);
+    rotate: 45deg;
+    translate: 0 -70%;
+    pointer-events: none;
+  }
+
+  .field__error {
+    min-height: 0;
+    color: var(--danger);
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .lead__fail {
+    padding: 0.85rem 1rem;
+    border-radius: var(--r-sm);
+    background: rgb(178 58 44 / 0.08);
+    color: var(--danger);
+    font-size: var(--t-sm);
+  }
+
+  .lead__foot {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    margin-top: 0.4rem;
+  }
+
+  .lead__foot .btn {
+    width: 100%;
+  }
+
+  .lead__foot .btn[aria-busy='true'] {
+    opacity: 0.75;
+    cursor: progress;
+  }
+
+  .lead__privacy {
+    color: var(--muted);
+    font-size: var(--t-xs);
+  }
+
+  .success {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    padding-block: 1rem;
+  }
+
+  .success[hidden] {
+    display: none;
+  }
+
+  .success__mark {
+    width: 4rem;
+    margin-bottom: 0.75rem;
+    overflow: visible;
+  }
+
+  .success__mark path {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: s-draw 900ms var(--ease-out) forwards;
+  }
+
+  .success__mark path:nth-child(2) {
+    animation-delay: 250ms;
+  }
+
+  .success__mark path:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  @keyframes s-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .success__title {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: var(--t-lg);
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 960px) {
+    .contact__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .contact__lead {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { track } from '../../scripts/analytics';
+  import { EVENTS } from '../../consts';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
+  const success = document.querySelector<HTMLElement>('[data-success]');
+  const fail = document.querySelector<HTMLElement>('[data-form-fail]');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+  const submitLabel = form?.querySelector<HTMLElement>('[data-submit-label]');
+  const loadedAt = form?.querySelector<HTMLInputElement>('[data-loaded-at]');
+
+  if (form && success && fail && submit && submitLabel && loadedAt) {
+    loadedAt.value = String(Date.now());
+    const errors = JSON.parse(form.dataset.errors || '{}') as Record<string, string>;
+    const idleLabel = submitLabel.textContent || '';
+
+    const fields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+        '#f-name, #f-phone, #f-email, #f-business, #f-trade, #f-problem'
+      )
+    );
+
+    const check = (field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+      const value = field.value.trim();
+      let ok = field.checkValidity();
+      if (field.required && !value) ok = false;
+      if (field.name === 'phone' && value && value.replace(/\D/g, '').length < 8) ok = false;
+      const box = document.getElementById(`${field.id}-error`);
+      field.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (box) box.textContent = ok ? '' : errors[field.name] || '';
+      return ok;
+    };
+
+    let started = false;
+    form.addEventListener('input', () => {
+      if (started) return;
+      started = true;
+      track(EVENTS.formStarted);
+    });
+
+    fields.forEach((field) => {
+      field.addEventListener('blur', () => {
+        if (field.dataset.touched) check(field);
+      });
+      field.addEventListener('input', () => {
+        field.dataset.touched = 'true';
+        if (field.getAttribute('aria-invalid') === 'true') check(field);
+      });
+      field.addEventListener('change', () => {
+        field.dataset.touched = 'true';
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      fail.hidden = true;
+
+      let firstBad: HTMLElement | null = null;
+      for (const field of fields) {
+        field.dataset.touched = 'true';
+        if (!check(field) && !firstBad) firstBad = field;
+      }
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
+
+      let serverError = '';
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = form.dataset.sending || idleLabel;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!response.ok || !result.ok) {
+          serverError = result.error || '';
+          throw new Error('failed');
+        }
+
+        track(EVENTS.formSubmitted);
+        form.hidden = true;
+        success.hidden = false;
+        success.focus();
+      } catch {
+        // Show the server's localised reason when there is one, never a raw
+        // browser network error.
+        fail.textContent = serverError || form.dataset.failed || '';
+        fail.hidden = false;
+        submit.disabled = false;
+        submit.removeAttribute('aria-busy');
+        submitLabel.textContent = idleLabel;
+      }
+    });
+  }
+</script>

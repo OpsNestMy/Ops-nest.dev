@@ -1,0 +1,921 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const demo = d.hero.demo;
+const wa = waLink(SITE.phone.e164, d.whatsappDefault);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__grid wrap">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title h-display">
+        {
+          d.hero.titleLines.map((line, i) => (
+            <span class="hero__line" style={`--i:${i}`}>
+              <span>{line}</span>
+            </span>
+          ))
+        }
+      </h1>
+
+      <p class="hero__lead lede">{d.hero.lead}</p>
+      <p class="hero__price">
+        <span class="mono">{d.hero.priceLine}</span>
+      </p>
+
+      <div class="hero__ctas">
+        <Button
+          href={wa}
+          external
+          size="lg"
+          icon="chat"
+          magnetic
+          data-event={EVENTS.whatsapp}
+          data-event-location="hero"
+        >
+          {d.hero.primary}
+        </Button>
+        <a
+          class="link"
+          href={`#${ANCHORS.systems}`}
+          data-event={EVENTS.heroCta}
+          data-event-location="hero_secondary">{d.hero.secondary}</a
+        >
+      </div>
+
+      <ul class="hero__assure">
+        {
+          d.hero.assurances.map((a) => (
+            <li>
+              <Icon name="check" size={16} />
+              {a}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="stage" data-demo data-step="0" role="img" aria-label={demo ? d.a11y.demoDescription : ''}>
+      <!-- The nest: the brand mark drawn large, holding the system. -->
+      <svg class="nest" viewBox="0 0 100 87.3" aria-hidden="true" focusable="false">
+        <path class="nest__cradle" pathLength="1" d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0"></path>
+        <path class="nest__lift" pathLength="1" d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19"></path>
+        <path class="nest__dome" pathLength="1" d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0"></path>
+      </svg>
+
+      <div class="stage__board" aria-hidden="true">
+        <div class="window" data-tilt>
+        <div class="window__bar">
+          <span class="window__dots"><i></i><i></i><i></i></span>
+          <span class="window__title">{demo.boardTitle}</span>
+          <span class="tag-sample">{d.systems.sample}</span>
+        </div>
+        <div class="board">
+          <p class="board__day">{demo.day}</p>
+          <div class="board__cols">
+            <div class="board__col">
+              <p class="board__tech"><span class="avatar" style="--hue:155">H</span>{demo.techA}</p>
+              <div class="job job--existing">
+                <span class="job__time mono">{demo.jobExistingTime}</span>
+                <span class="job__name">{demo.jobExisting}</span>
+                <span class="redact" style="width:62%"></span>
+              </div>
+            </div>
+            <div class="board__col">
+              <p class="board__tech"><span class="avatar" style="--hue:40">W</span>{demo.techB}</p>
+              <div class="slot">
+                <div class="job job--new">
+                  <span class="job__tag">{demo.jobNewTag}</span>
+                  <span class="job__time mono">{demo.jobTime}</span>
+                  <span class="job__name">{demo.jobNew}</span>
+                  <span class="redact" style="width:54%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="chat" aria-hidden="true">
+        <div class="chat__head">
+          <span class="avatar avatar--sm" style="--hue:200"></span>
+          <span class="chat__name">{demo.chatName}</span>
+          <span class="chat__time mono">{demo.chatTime}</span>
+        </div>
+        <div class="chat__bubble">
+          <span class="chat__typing"><i></i><i></i><i></i></span>
+          <span class="chat__msg">{demo.chatMessage}</span>
+        </div>
+      </div>
+
+      <div class="quote" aria-hidden="true">
+        <div class="quote__row">
+          <Icon name="doc" size={18} />
+          <span class="quote__label">{demo.quoteLabel}</span>
+          <span class="quote__no mono">{demo.quoteNo}</span>
+        </div>
+        <p class="quote__total mono">{demo.quoteTotal}</p>
+        <p class="quote__sent"><Icon name="check" size={14} />{demo.quoteSent}</p>
+        <div class="paid">
+          <span class="paid__stamp">{demo.paid}</span>
+          <span class="paid__note mono">{demo.paidNote}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trades" aria-hidden="true">
+    <div class="trades__track">
+      {
+        [0, 1].map(() => (
+          <ul>
+            {d.trades.map((trade) => (
+              <li>
+                <svg viewBox="0 0 100 87.3" class="trades__mark">
+                  <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" />
+                  <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" class="lift" />
+                </svg>
+                {trade}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 1rem + 5vw, 6rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+  }
+
+  .hero__copy {
+    container-type: inline-size;
+  }
+
+  /* Each line stays whole; the size follows the column, so the longest line
+     (in either language) always fits. */
+  .hero__title {
+    display: grid;
+    margin-bottom: 1.75rem;
+    font-size: min(5.6rem, 12.6cqi);
+    white-space: nowrap;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+  }
+
+  .hero__line > span {
+    display: block;
+  }
+
+  :global(.js) .hero__line > span {
+    transform: translateY(105%);
+    animation: line-up 1100ms var(--ease-out) forwards;
+    animation-delay: calc(250ms + var(--i) * 110ms);
+  }
+
+  @keyframes line-up {
+    to {
+      transform: none;
+    }
+  }
+
+  .hero__lead {
+    max-width: 34rem;
+  }
+
+  .hero__price {
+    margin-top: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+    border-radius: 1.1rem;
+    background: var(--mist);
+    color: var(--forest);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .hero__price::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 4px rgb(244 197 66 / 0.25);
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .hero__assure {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.25rem;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .hero__assure li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero__assure :global(svg) {
+    color: var(--sage);
+  }
+
+  :global(.js) :is(.hero__lead, .hero__price, .hero__ctas, .hero__assure) {
+    opacity: 0;
+    animation: fade-in 900ms var(--ease-out) forwards;
+    animation-delay: 700ms;
+  }
+
+  :global(.js) .hero__ctas {
+    animation-delay: 820ms;
+  }
+
+  :global(.js) .hero__assure {
+    animation-delay: 940ms;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ------------------------------------------------------------ Stage */
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1 / 0.92;
+    min-height: 26rem;
+    container-type: inline-size;
+  }
+
+  .nest {
+    position: absolute;
+    inset: -2% -4% auto;
+    width: 108%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .nest path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .nest__dome {
+    stroke: var(--mist);
+    stroke-width: 7;
+  }
+
+  .nest__cradle {
+    stroke: var(--stone-soft);
+    stroke-width: 7;
+  }
+
+  .nest__lift {
+    stroke: var(--amber);
+    stroke-width: 4;
+    opacity: 0.9;
+  }
+
+  :global(.js) .nest path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1600ms var(--ease-in-out) forwards;
+  }
+
+  :global(.js) .nest__dome {
+    animation-delay: 300ms;
+  }
+
+  :global(.js) .nest__cradle {
+    animation-delay: 650ms;
+  }
+
+  :global(.js) .nest__lift {
+    animation-delay: 1000ms;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .stage__board {
+    position: absolute;
+    left: 14%;
+    right: 6%;
+    top: 22%;
+  }
+
+  .stage__board > .window {
+    transition: transform 900ms var(--ease-out);
+  }
+
+  :global(.js) .stage__board {
+    opacity: 0;
+    animation: board-in 1100ms var(--ease-out) 900ms forwards;
+  }
+
+  @keyframes board-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .board {
+    padding: 1rem 1.1rem 1.25rem;
+  }
+
+  .board__day {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .board__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .board__col {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 0.7rem;
+    border-radius: var(--r-md);
+    background: #f6f7f2;
+    min-height: 9.5rem;
+  }
+
+  .board__tech {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: hsl(var(--hue) 35% 88%);
+    color: hsl(var(--hue) 45% 28%);
+    font-family: var(--f-display);
+    font-size: 0.6875rem;
+    font-weight: 800;
+  }
+
+  .avatar--sm {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .job {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: var(--r-sm);
+    background: var(--white);
+    box-shadow: var(--lift-1);
+    border-left: 3px solid var(--sage);
+    font-size: 0.78rem;
+  }
+
+  .job__time {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  .job__name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .job--new {
+    border-left-color: var(--amber);
+  }
+
+  .job__tag {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.55rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--ink);
+    font-size: 0.625rem;
+    font-weight: 700;
+  }
+
+  .slot {
+    border-radius: var(--r-sm);
+    min-height: 4.6rem;
+    outline: 1.5px dashed transparent;
+    transition: outline-color 400ms;
+  }
+
+  /* Chat bubble */
+  .chat {
+    position: absolute;
+    left: 0;
+    top: 4%;
+    width: min(18rem, 62%);
+    padding: 0.7rem 0.8rem 0.85rem;
+    border-radius: var(--r-md);
+    background: var(--white);
+    box-shadow: var(--lift-2);
+    font-size: 0.8125rem;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 700ms var(--ease-out);
+  }
+
+  .chat__head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .chat__name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .chat__time {
+    margin-left: auto;
+    font-size: 0.6875rem;
+  }
+
+  .chat__bubble {
+    position: relative;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.2rem 0.9rem 0.9rem 0.9rem;
+    background: var(--mist);
+    line-height: 1.4;
+    min-height: 2.3rem;
+  }
+
+  .chat__typing {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    display: flex;
+    gap: 0.25rem;
+    translate: 0 -50%;
+    transition: opacity 250ms;
+  }
+
+  .chat__typing i {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--sage);
+    opacity: 0.5;
+    animation: typing 1100ms infinite;
+  }
+
+  .chat__typing i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+
+  .chat__typing i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      transform: none;
+      opacity: 0.4;
+    }
+    30% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+
+  .chat__msg {
+    display: block;
+    opacity: 0;
+    transition: opacity 400ms;
+  }
+
+  /* Quote card */
+  .quote {
+    position: absolute;
+    right: 0;
+    bottom: 3%;
+    width: min(15.5rem, 56%);
+    padding: 0.95rem 1rem 1rem;
+    border-radius: var(--r-md);
+    background: var(--white);
+    box-shadow: var(--lift-2);
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 800ms var(--ease-spring);
+    font-size: 0.8125rem;
+  }
+
+  .quote__row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--forest);
+  }
+
+  .quote__label {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .quote__no {
+    margin-left: auto;
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  .quote__total {
+    margin-top: 0.55rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .quote__sent {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.2rem;
+    color: var(--sage);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .paid {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 1px dashed transparent;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      max-height 500ms var(--ease-out),
+      margin-top 500ms var(--ease-out),
+      padding-top 500ms var(--ease-out),
+      border-color 400ms,
+      opacity 400ms 150ms;
+  }
+
+  .paid__stamp {
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem;
+    background: var(--forest);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    transform: rotate(-4deg) scale(1.6);
+    opacity: 0;
+    transition:
+      transform 500ms var(--ease-spring),
+      opacity 200ms;
+  }
+
+  .paid__note {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  /* ----- Steps: driven by data-step on .stage ----- */
+
+  /* 1: customer is typing */
+  .stage:is([data-step='1'], [data-step='2']) .chat {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stage:not([data-step='1']) .chat__typing {
+    opacity: 0;
+  }
+
+  /* 2: message lands */
+  .stage[data-step='2'] .chat__msg {
+    opacity: 1;
+  }
+
+  /* 3: the message is caught by the board */
+  .stage:is([data-step='3'], [data-step='4'], [data-step='5']) .chat {
+    opacity: 0;
+    transform: translate(40%, 90%) scale(0.5);
+    transition:
+      opacity 600ms var(--ease-in-out),
+      transform 800ms var(--ease-in-out);
+  }
+
+  .job--new {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.94);
+    transition:
+      opacity 500ms var(--ease-out) 350ms,
+      transform 800ms var(--ease-spring) 350ms;
+  }
+
+  .stage:is([data-step='3'], [data-step='4'], [data-step='5']) .job--new {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stage[data-step='2'] .slot {
+    outline-color: var(--amber);
+  }
+
+  /* 4: quotation goes out */
+  .stage:is([data-step='4'], [data-step='5']) .quote {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* 5: paid */
+  .stage[data-step='5'] .paid {
+    max-height: 4rem;
+    margin-top: 0.75rem;
+    padding-top: 0.7rem;
+    border-top-color: var(--stone);
+    opacity: 1;
+    overflow: visible;
+  }
+
+  .stage[data-step='5'] .paid__stamp {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+
+  /* Reset fade between loops */
+  .stage[data-step='0'] :is(.chat, .quote, .job--new) {
+    transition-duration: 300ms;
+    transition-delay: 0ms;
+  }
+
+  /* ------------------------------------------------------------ Trades */
+
+  .trades {
+    margin-top: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    padding-block: 1.4rem;
+    border-block: 1px solid var(--stone);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .trades__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+
+  .trades:hover .trades__track {
+    animation-play-state: paused;
+  }
+
+  .trades ul {
+    display: flex;
+    gap: 3rem;
+    padding-right: 3rem;
+  }
+
+  .trades li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--f-display);
+    font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+    white-space: nowrap;
+  }
+
+  .trades__mark {
+    width: 1.35rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .trades__mark path {
+    fill: none;
+    stroke: var(--sage);
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+
+  .trades__mark .lift {
+    stroke: var(--amber);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ------------------------------------------------------------ Responsive */
+
+  @media (max-width: 960px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stage {
+      width: min(100%, 34rem);
+      justify-self: center;
+      min-height: 0;
+    }
+  }
+
+  @container (max-width: 26rem) {
+    .board__col {
+      min-height: 8rem;
+      padding: 0.5rem;
+    }
+
+    .job {
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero__price {
+      font-size: 0.8125rem;
+    }
+
+    .stage {
+      aspect-ratio: 1 / 1.08;
+    }
+
+    .stage__board {
+      left: 3%;
+      right: 3%;
+      top: 24%;
+    }
+
+    .chat {
+      width: 74%;
+    }
+
+    .quote {
+      width: 64%;
+      bottom: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trades__track {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-demo]');
+
+  if (stage) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced) {
+      stage.dataset.step = '5';
+    } else {
+      // Step timings in ms: typing, message, caught, quote, paid, hold.
+      const timeline = [
+        [1, 1400],
+        [2, 1900],
+        [3, 1700],
+        [4, 1500],
+        [5, 3200],
+        [0, 900],
+      ] as const;
+
+      let index = 0;
+      let timer = 0;
+      let running = false;
+
+      const tick = () => {
+        const [step, wait] = timeline[index];
+        stage.dataset.step = String(step);
+        index = (index + 1) % timeline.length;
+        timer = window.setTimeout(tick, wait);
+      };
+
+      const start = (delay = 0) => {
+        if (running) return;
+        running = true;
+        timer = window.setTimeout(tick, delay);
+      };
+
+      const stop = () => {
+        running = false;
+        window.clearTimeout(timer);
+      };
+
+      // First run waits for the page-load sequence to finish.
+      let first = true;
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !document.hidden) {
+            start(first ? 2100 : 300);
+            first = false;
+          } else stop();
+        },
+        { threshold: 0.25 }
+      );
+      io.observe(stage);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+      });
+
+      // A gentle tilt toward the pointer, desktop only.
+      const board = stage.querySelector<HTMLElement>('[data-tilt]');
+      if (board && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        stage.addEventListener('pointermove', (e) => {
+          const r = stage.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          board.style.transform = `perspective(1200px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
+        });
+        stage.addEventListener('pointerleave', () => {
+          board.style.transform = '';
+        });
+      }
+    }
+  }
+</script>

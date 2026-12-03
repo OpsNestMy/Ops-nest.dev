@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="OpsNest">
-  <rect width="32" height="32" rx="7.5" fill="#17211D"/>
-  <g fill="none" stroke-width="2.6" stroke-linecap="round">
-    <path d="M7 17.4a9 9 0 0 1 18 0" stroke="#FAFAF6"/>
-    <path d="M8 18.9Q16 25.4 24 18.9" stroke="#7CBFA2"/>
-    <path d="M11 22.3Q16 26.3 21 22.3" stroke="#F4C542"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512.00 512.00" width="512.00" height="512.00" role="img" aria-label="OpsNest favicon">
+  <title>OpsNest favicon</title>
+  <rect width="512" height="512" fill="#174C3C"/>
+  <g transform="translate(76.800 105.702) scale(3.584000)">
+    <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" fill="none" stroke="#F4C542" stroke-width="16.75" stroke-linecap="round"/>
+    <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" fill="none" stroke="#FFFFFF" stroke-width="17.42" stroke-linecap="round"/>
   </g>
 </svg>

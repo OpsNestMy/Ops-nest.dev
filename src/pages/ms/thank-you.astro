@@ -1,0 +1,16 @@
+---
+import Notice from '../../components/site/Notice.astro';
+import { t } from '../../i18n';
+
+const d = t('ms');
+---
+
+<Notice
+  lang="ms"
+  title={d.thanks.title}
+  description={d.meta.description}
+  heading={d.thanks.heading}
+  body={d.thanks.body}
+  back={d.thanks.back}
+  paths={{ en: '/thank-you', ms: '/ms/thank-you' }}
+/>

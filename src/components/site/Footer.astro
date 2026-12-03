@@ -1,0 +1,164 @@
+---
+import Logo from './Logo.astro';
+import { ANCHORS, HOME, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const home = HOME[lang];
+const prefix = lang === 'ms' ? '/ms' : '';
+const year = new Date().getFullYear();
+
+const nav = [
+  { label: d.nav.systems, href: `${home}#${ANCHORS.systems}` },
+  { label: d.nav.process, href: `${home}#${ANCHORS.process}` },
+  { label: d.nav.pricing, href: `${home}#${ANCHORS.pricing}` },
+  { label: d.nav.faq, href: `${home}#${ANCHORS.faq}` },
+];
+---
+
+<footer class="ftr" data-theme="dark">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <Logo tone="dark" height={34} />
+        <p class="ftr__tagline">{d.footer.tagline}</p>
+      </div>
+
+      <nav class="ftr__col" aria-label={d.a11y.footerNav}>
+        <ul>
+          {
+            nav.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <ul>
+          <li>
+            <a class="mono" href={waLink(SITE.phone.e164, d.whatsappDefault)} target="_blank" rel="noopener">
+              {SITE.phone.display}
+            </a>
+          </li>
+          <li>
+            <a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__bottom">
+      <p class="ftr__legal">
+        <span>{SITE.legalName}</span>
+        <span class="mono">({SITE.ssm.number} / {SITE.ssm.legacy})</span>
+      </p>
+      <p class="ftr__copy">&copy; {year} {SITE.legalName}. {d.footer.rights}</p>
+      <ul class="ftr__links">
+        <li><a href={`${prefix}/privacy`}>{d.footer.privacy}</a></li>
+        <li><a href={`${prefix}/terms`}>{d.footer.terms}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    padding-block: clamp(4rem, 3rem + 4vw, 6.5rem) 2rem;
+    background: var(--deeper);
+    color: var(--muted-dark);
+    font-size: var(--t-sm);
+  }
+
+  .ftr__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.9fr);
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .ftr__brand {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .ftr__tagline {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: var(--t-lg);
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .ftr__col ul {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .ftr__col .mono {
+    white-space: nowrap;
+  }
+
+  .ftr a {
+    color: #d6e2dc;
+    text-decoration: none;
+    transition: color 250ms var(--ease-out);
+  }
+
+  .ftr a:hover {
+    color: var(--amber);
+  }
+
+  .ftr__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-top: 1.75rem;
+    font-size: var(--t-xs);
+  }
+
+  .ftr__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: #d6e2dc;
+  }
+
+  .ftr__links {
+    display: flex;
+    gap: 1.5rem;
+    margin-left: auto;
+  }
+
+  @media (max-width: 960px) {
+    /* Room for the floating WhatsApp bar. */
+    .ftr {
+      padding-bottom: 6.5rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .ftr__top {
+      grid-template-columns: 1fr;
+    }
+
+    .ftr__brand {
+      grid-column: 1 / -1;
+    }
+
+    .ftr__links {
+      margin-left: 0;
+    }
+  }
+</style>

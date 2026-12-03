@@ -10,6 +10,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/thank-you'),
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en-MY', ms: 'ms-MY' },
+      },
     }),
   ],
   build: {

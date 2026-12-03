@@ -1,0 +1,142 @@
+---
+/** Markup for the custom cursor. Behaviour lives in src/scripts/cursor.ts. */
+---
+
+<div class="cursor" data-cursor-root aria-hidden="true">
+  <div class="cursor__ring">
+    <svg class="cursor__dome" viewBox="0 0 100 60">
+      <path d="M 8 52 A 42 42 0 0 1 92 52"></path>
+    </svg>
+    <span class="cursor__label"></span>
+  </div>
+  <div class="cursor__dot"></div>
+</div>
+
+<style>
+  .cursor__ring,
+  .cursor__dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .cursor__ring {
+    width: 0;
+    height: 0;
+  }
+
+  .cursor__dome {
+    position: absolute;
+    left: -19px;
+    top: -21px;
+    width: 38px;
+    height: auto;
+    overflow: visible;
+    transition:
+      transform 450ms var(--ease-spring),
+      opacity 300ms var(--ease-out);
+  }
+
+  .cursor__dome path {
+    fill: none;
+    stroke: var(--forest);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke 300ms var(--ease-out);
+  }
+
+  .cursor__dot {
+    width: 0;
+    height: 0;
+  }
+
+  .cursor__dot::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 1.5px rgb(23 33 29 / 0.25);
+    transition:
+      transform 300ms var(--ease-spring),
+      opacity 200ms;
+  }
+
+  .cursor__label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--white);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    translate: -50% -50%;
+    scale: 0.4;
+    opacity: 0;
+    transition:
+      scale 450ms var(--ease-spring),
+      opacity 250ms var(--ease-out);
+  }
+
+  /* States */
+  .cursor {
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .cursor.is-visible {
+    opacity: 1;
+  }
+
+  .cursor.is-hidden {
+    opacity: 0;
+  }
+
+  .cursor.is-link .cursor__dome {
+    transform: scale(1.7) translateY(2px);
+  }
+
+  .cursor.is-link .cursor__dot::before {
+    transform: scale(1.4);
+  }
+
+  .cursor.is-down .cursor__dome {
+    transform: scale(0.8);
+  }
+
+  .cursor.is-link.is-down .cursor__dome {
+    transform: scale(1.45) translateY(2px);
+  }
+
+  .cursor.is-label .cursor__dome {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+
+  .cursor.is-label .cursor__dot::before {
+    opacity: 0;
+  }
+
+  .cursor.is-label .cursor__label {
+    scale: 1;
+    opacity: 1;
+  }
+
+  .cursor.is-dark .cursor__dome path {
+    stroke: var(--white);
+  }
+
+  .cursor.is-dark .cursor__label {
+    background: var(--amber);
+    color: var(--ink);
+  }
+</style>

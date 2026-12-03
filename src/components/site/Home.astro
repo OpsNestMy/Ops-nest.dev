@@ -1,0 +1,49 @@
+---
+/**
+ * The home page, in either language. The section order is the funnel:
+ * hook, pain, proof, a small commitment, process, offer, trust, objections,
+ * then the ask. Reordering these changes the argument.
+ */
+import Site from '../../layouts/Site.astro';
+import Hero from './Hero.astro';
+import Pain from './Pain.astro';
+import Systems from './Systems.astro';
+import Plan from './Plan.astro';
+import Process from './Process.astro';
+import Pricing from './Pricing.astro';
+import About from './About.astro';
+import FAQ from './FAQ.astro';
+import Contact from './Contact.astro';
+import type { Lang } from '../../consts';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: d.htmlLang,
+  mainEntity: d.faq.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<Site lang={lang} title={d.meta.title} description={d.meta.description} schema={[faqSchema]}>
+  <Hero lang={lang} />
+  <Pain lang={lang} />
+  <Systems lang={lang} />
+  <Plan lang={lang} />
+  <Process lang={lang} />
+  <Pricing lang={lang} />
+  <About lang={lang} />
+  <FAQ lang={lang} />
+  <Contact lang={lang} />
+</Site>

@@ -1,0 +1,454 @@
+---
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { planMessage, waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const p = d.plan;
+
+const config = {
+  phone: SITE.phone.e164,
+  ...p.message,
+};
+
+// Server-rendered starting message, so the preview is never empty.
+const initial = planMessage({ ...p.message, trade: '', team: '', needs: [] });
+const trades = [...d.trades.slice(0, 7), p.otherTrade];
+---
+
+<section class="plan section" id={ANCHORS.builder} aria-labelledby="plan-title">
+  <div class="plan__grid wrap">
+    <div class="plan__form">
+      <div class="section-head">
+        <h2 id="plan-title" class="h-section">{p.title}</h2>
+        <p class="lede">{p.lead}</p>
+      </div>
+
+      <form class="planner" data-plan data-config={JSON.stringify(config)}>
+        <fieldset class="q">
+          <legend class="q__label">{p.tradeQ}</legend>
+          <div class="chips">
+            {
+              trades.map((trade) => (
+                <label class="chip-in">
+                  <input type="radio" name="trade" value={trade} />
+                  <span>{trade}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="q">
+          <legend class="q__label">{p.teamQ}</legend>
+          <div class="seg">
+            {
+              p.teamOptions.map((opt) => (
+                <label class="seg__opt">
+                  <input type="radio" name="team" value={opt} />
+                  <span>{opt}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="q">
+          <legend class="q__label">
+            {p.needsQ} <span class="q__hint">{p.needsHint}</span>
+          </legend>
+          <div class="chips">
+            {
+              p.needs.map((need) => (
+                <label class="chip-in chip-in--check">
+                  <input type="checkbox" name="needs" value={need} />
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m5 12.5 4.2 4.2L19 7" pathLength="1" />
+                    </svg>
+                    {need}
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="plan__phone-col">
+      <div class="phone" aria-live="polite">
+        <div class="phone__top">
+          <svg viewBox="0 0 100 87.3" class="phone__mark" aria-hidden="true">
+            <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" style="stroke:var(--mint)"></path>
+            <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" style="stroke:var(--amber)"></path>
+            <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" style="stroke:#fff"></path>
+          </svg>
+          <span>
+            <span class="phone__name">OpsNest</span>
+            <span class="phone__num mono">{SITE.phone.display}</span>
+          </span>
+        </div>
+        <div class="phone__chat">
+          <p class="phone__label">{p.preview}</p>
+          <div class="bubble" data-plan-preview>{initial}</div>
+        </div>
+      </div>
+
+      <a
+        class="btn btn--lg plan__send"
+        href={waLink(SITE.phone.e164, initial)}
+        target="_blank"
+        rel="noopener"
+        data-plan-send
+        data-magnetic
+        data-event={EVENTS.planSent}
+      >
+        <Icon name="chat" class="btn__icon" />
+        <span class="btn__label">{p.send}</span>
+        <svg class="btn__arc" viewBox="0 0 36 10" aria-hidden="true"><path d="M3 3 Q18 13 33 3" pathLength="1"></path></svg>
+      </a>
+      <p class="plan__note">{p.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plan {
+    background: linear-gradient(180deg, var(--canvas), #f3f5ef);
+  }
+
+  .plan__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+
+  .planner {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .q {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .q__label {
+    margin-bottom: 1rem;
+    padding: 0;
+    font-family: var(--f-display);
+    font-size: var(--t-md);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .q__hint {
+    margin-left: 0.4rem;
+    font-family: var(--f-body);
+    font-size: var(--t-sm);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .chip-in,
+  .seg__opt {
+    position: relative;
+  }
+
+  .chip-in input,
+  .seg__opt input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .chip-in span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.05rem;
+    border-radius: 999px;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1.5px var(--stone);
+    font-weight: 500;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out),
+      transform 300ms var(--ease-spring);
+  }
+
+  .chip-in span:hover {
+    box-shadow: inset 0 0 0 1.5px var(--sage);
+  }
+
+  .chip-in input:checked + span {
+    background: var(--forest);
+    color: var(--white);
+    box-shadow: inset 0 0 0 1.5px var(--forest);
+  }
+
+  .chip-in input:active + span {
+    transform: scale(0.96);
+  }
+
+  .chip-in input:focus-visible + span {
+    outline: 3px solid var(--sage);
+    outline-offset: 3px;
+  }
+
+  .chip-in svg {
+    width: 0;
+    height: 1rem;
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: width 300ms var(--ease-out);
+  }
+
+  .chip-in svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 400ms var(--ease-out) 100ms;
+  }
+
+  .chip-in input:checked + span svg {
+    width: 1rem;
+  }
+
+  .chip-in input:checked + span svg path {
+    stroke-dashoffset: 0;
+  }
+
+  .seg {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1.5px var(--stone);
+  }
+
+  .seg__opt span {
+    display: block;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    text-align: center;
+    font-weight: 500;
+    font-size: var(--t-sm);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+
+  .seg__opt input:checked + span {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .seg__opt input:focus-visible + span {
+    outline: 3px solid var(--sage);
+    outline-offset: 2px;
+  }
+
+  /* Phone preview */
+  .plan__phone-col {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+  }
+
+  .phone {
+    width: min(100%, 22rem);
+    border-radius: 2.4rem;
+    padding: 0.6rem;
+    background: var(--deep);
+    box-shadow: var(--lift-3);
+  }
+
+  .phone__top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.1rem 0.9rem;
+    color: var(--white);
+  }
+
+  .phone__mark {
+    width: 2.2rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: var(--forest);
+    overflow: visible;
+  }
+
+  .phone__mark path {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+
+  .phone__name {
+    display: block;
+    font-family: var(--f-display);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .phone__num {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--mint);
+  }
+
+  .phone__chat {
+    min-height: 22rem;
+    padding: 1.25rem 1rem 1.5rem;
+    border-radius: 1.9rem;
+    background:
+      radial-gradient(circle at 20% 10%, rgb(111 174 149 / 0.12), transparent 50%),
+      #f1f4ef;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .phone__label {
+    align-self: center;
+    margin-bottom: auto;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(23 76 60 / 0.08);
+    color: var(--forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .bubble {
+    align-self: flex-end;
+    max-width: 88%;
+    margin-top: 1.5rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background: var(--forest);
+    color: var(--white);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    box-shadow: var(--lift-1);
+    transition: transform 400ms var(--ease-spring);
+  }
+
+  .bubble.is-bump {
+    animation: bump 420ms var(--ease-spring);
+  }
+
+  @keyframes bump {
+    40% {
+      transform: scale(1.025);
+    }
+  }
+
+  .plan__send {
+    width: min(100%, 22rem);
+  }
+
+  .plan__note {
+    max-width: 22rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 960px) {
+    .plan__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .plan__phone-col {
+      position: static;
+    }
+
+    .phone__chat {
+      min-height: 16rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .seg {
+      grid-auto-flow: row;
+      grid-template-columns: 1fr 1fr;
+      border-radius: var(--r-md);
+    }
+  }
+</style>
+
+<script>
+  import { planMessage, waLink } from '../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('[data-plan]');
+  const preview = document.querySelector<HTMLElement>('[data-plan-preview]');
+  const send = document.querySelector<HTMLAnchorElement>('[data-plan-send]');
+
+  if (form && preview && send) {
+    const cfg = JSON.parse(form.dataset.config || '{}') as {
+      phone: string;
+      intro: string;
+      tradeLabel: string;
+      teamLabel: string;
+      needsLabel: string;
+      outro: string;
+    };
+
+    const update = () => {
+      const data = new FormData(form);
+      const message = planMessage({
+        intro: cfg.intro,
+        tradeLabel: cfg.tradeLabel,
+        teamLabel: cfg.teamLabel,
+        needsLabel: cfg.needsLabel,
+        outro: cfg.outro,
+        trade: String(data.get('trade') || ''),
+        team: String(data.get('team') || ''),
+        needs: data.getAll('needs').map(String),
+      });
+      preview.textContent = message;
+      preview.classList.remove('is-bump');
+      void preview.offsetWidth;
+      preview.classList.add('is-bump');
+      send.href = waLink(cfg.phone, message);
+    };
+
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+  }
+</script>

@@ -1,0 +1,189 @@
+---
+import type { Lang } from '../../consts';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="pain section" data-theme="dark" aria-labelledby="pain-title">
+  <div class="pain__grid wrap">
+    <div class="pain__head">
+      <h2 id="pain-title" class="h-section">{d.pain.title}</h2>
+      <p class="lede">{d.pain.lead}</p>
+    </div>
+
+    <div class="pain__body">
+      <ol class="pain__list">
+        {
+          d.pain.items.map((item) => (
+            <li class="pain__item" data-strike>
+              <span class="pain__text">{item}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="pain__resolve" data-strike>
+        <span>{d.pain.resolve}</span>
+        <svg viewBox="0 0 220 24" aria-hidden="true" focusable="false">
+          <path d="M6 6 Q110 34 214 6" pathLength="1"></path>
+        </svg>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pain {
+    background: var(--deep);
+    overflow: clip;
+  }
+
+  .pain__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+
+  .pain__head {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pain__list {
+    display: grid;
+  }
+
+  .pain__item {
+    padding-block: clamp(1.25rem, 0.8rem + 1.4vw, 2rem);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-family: var(--f-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .pain__item:last-child {
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  /* The strike: a mint rule drawn through each line as it passes the middle
+     of the screen. The problem is crossed out; the system took it. */
+  .pain__text {
+    background-image: linear-gradient(var(--mint), var(--mint));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 0% 2px;
+    transition:
+      background-size 900ms var(--ease-in-out),
+      color 900ms var(--ease-out);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .is-struck .pain__text {
+    background-size: 100% 2px;
+    color: rgb(255 255 255 / 0.42);
+  }
+
+  .pain__resolve {
+    position: relative;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    display: inline-block;
+    font-family: var(--f-display);
+    font-size: var(--t-xl);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--white);
+  }
+
+  .pain__resolve svg {
+    width: min(100%, 14rem);
+    height: auto;
+    margin-top: 0.6rem;
+    overflow: visible;
+  }
+
+  .pain__resolve path {
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1100ms var(--ease-in-out) 200ms;
+  }
+
+  .pain__resolve.is-struck path {
+    stroke-dashoffset: 0;
+  }
+
+  :global(.js) .pain__resolve > span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 800ms var(--ease-out),
+      transform 900ms var(--ease-out);
+  }
+
+  :global(.js) .pain__resolve.is-struck > span {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 860px) {
+    .pain__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pain__head {
+      position: static;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pain__text {
+      background-size: 100% 2px;
+      color: rgb(255 255 255 / 0.55);
+    }
+
+    .pain__resolve path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  const items = document.querySelectorAll<HTMLElement>('[data-strike]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced || !('IntersectionObserver' in window)) {
+    items.forEach((el) => el.classList.add('is-struck'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-struck');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      // Fires as each line crosses just above the middle of the viewport.
+      { rootMargin: '0px 0px -42% 0px', threshold: 1 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+</script>

@@ -1,7 +1,7 @@
 /**
  * Worker entry point.
  *
- * The site itself is static — Cloudflare serves it straight from ./dist via the
+ * The site itself is static, Cloudflare serves it straight from ./dist via the
  * ASSETS binding, so this script never runs for a normal page view. It exists
  * for one route: the inquiry form endpoint.
  */
