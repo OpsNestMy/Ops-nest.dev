@@ -162,7 +162,7 @@ ol {
   border-radius: 6px;
 }
 
-[data-theme='dark'] :focus-visible {
+[data-tone='dark'] :focus-visible {
   outline-color: var(--amber);
 }
 
@@ -209,12 +209,12 @@ ol {
   padding-block: var(--section);
 }
 
-[data-theme='dark'] {
+[data-tone='dark'] {
   background: var(--deep);
   color: #d6e2dc;
 }
 
-[data-theme='dark'] :is(h1, h2, h3, h4) {
+[data-tone='dark'] :is(h1, h2, h3, h4) {
   color: var(--white);
 }
 
@@ -245,7 +245,7 @@ ol {
   max-width: 38rem;
 }
 
-[data-theme='dark'] .lede {
+[data-tone='dark'] .lede {
   color: var(--muted-dark);
 }
 
@@ -376,13 +376,13 @@ ol {
   box-shadow: inset 0 0 0 1.5px var(--forest);
 }
 
-[data-theme='dark'] .btn--line {
+[data-tone='dark'] .btn--line {
   --btn-fg: var(--white);
   --btn-arc: var(--amber);
   box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22);
 }
 
-[data-theme='dark'] .btn--line:hover {
+[data-tone='dark'] .btn--line:hover {
   box-shadow: inset 0 0 0 1.5px var(--white);
 }
 

@@ -45,7 +45,7 @@ export function initCursor(): void {
     const text = target?.closest(TEXT_ENTRY);
     const labelled = target?.closest<HTMLElement>('[data-cursor-label]');
     const interactive = target?.closest(INTERACTIVE);
-    const dark = target?.closest('[data-theme="dark"]');
+    const dark = target?.closest('[data-tone="dark"]');
 
     root.classList.toggle('is-hidden', Boolean(text));
     root.classList.toggle('is-dark', Boolean(dark));
