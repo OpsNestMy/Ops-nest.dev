@@ -189,12 +189,14 @@ const total = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
     background: var(--canvas);
   }
 
+  /* The pinned frame leaves room for the sticky header (4rem). */
   .story__pin {
     position: sticky;
     top: 0;
     height: 100svh;
     display: grid;
     align-items: center;
+    padding-top: 4rem;
     overflow: clip;
   }
 
@@ -798,7 +800,29 @@ const total = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
     }
   }
 
-  @media (max-height: 640px) and (min-width: 961px) {
+  /* Short windows (laptops, browser panes): tighten so everything fits. */
+  @media (max-height: 820px) and (min-width: 961px) {
+    .story__title {
+      font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+    }
+
+    .story__lead {
+      margin: 0.6rem 0 1rem;
+    }
+
+    .chapter {
+      padding: 0.4rem 0;
+    }
+
+    .stage-in {
+      max-height: calc(100svh - 7rem);
+      margin-inline: auto;
+      aspect-ratio: 1 / 0.86;
+      width: min(100%, calc((100svh - 7rem) / 0.86));
+    }
+  }
+
+  @media (max-height: 680px) and (min-width: 961px) {
     .story__lead {
       display: none;
     }
