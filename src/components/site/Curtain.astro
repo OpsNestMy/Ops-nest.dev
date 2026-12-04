@@ -1,0 +1,111 @@
+---
+/**
+ * Page curtain: covers the page on load while the mark draws, lifts to reveal
+ * it, and drops again when you follow a link to another page, so moving
+ * between pages (and languages) is one continuous motion.
+ *
+ * Without JavaScript the curtain never shows. Behaviour: src/scripts/curtain.ts
+ */
+---
+
+<div class="curtain" data-curtain aria-hidden="true">
+  <svg class="curtain__mark" viewBox="0 0 100 87.3" focusable="false">
+    <path class="c-dome" pathLength="1" d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0"></path>
+    <path class="c-cradle" pathLength="1" d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0"></path>
+    <path class="c-lift" pathLength="1" d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19"></path>
+  </svg>
+</div>
+
+<style>
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: none;
+    place-items: center;
+    background: var(--deep);
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+    will-change: clip-path;
+  }
+
+  :global(.js) .curtain {
+    display: grid;
+  }
+
+  .curtain__mark {
+    width: clamp(4.5rem, 9vw, 7rem);
+    overflow: visible;
+  }
+
+  .curtain__mark path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 9;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .c-dome {
+    stroke: var(--white);
+  }
+
+  .c-cradle {
+    stroke: var(--mint);
+  }
+
+  .c-lift {
+    stroke: var(--amber);
+  }
+
+  /* Drawing the mark: dome encloses, cradle holds, lift carries. */
+  .curtain.is-drawing path {
+    animation: c-draw 700ms var(--ease-out) forwards;
+  }
+
+  .curtain.is-drawing .c-cradle {
+    animation-delay: 140ms;
+  }
+
+  .curtain.is-drawing .c-lift {
+    animation-delay: 280ms;
+  }
+
+  .curtain.is-quick path {
+    stroke-dashoffset: 0;
+  }
+
+  @keyframes c-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Leaving the page: the curtain rises from the bottom. */
+  .curtain.is-out {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .curtain.is-out.is-covering {
+    transition: clip-path 620ms cubic-bezier(0.76, 0, 0.24, 1);
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Arriving: it lifts away upwards. */
+  .curtain.is-lifting {
+    transition: clip-path 900ms cubic-bezier(0.76, 0, 0.24, 1);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .curtain.is-lifting .curtain__mark {
+    transition:
+      transform 900ms cubic-bezier(0.76, 0, 0.24, 1),
+      opacity 500ms;
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+
+  .curtain.is-gone {
+    display: none;
+  }
+</style>

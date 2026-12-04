@@ -1,12 +1,14 @@
 ---
 /**
  * The home page, in either language. The section order is the funnel:
- * hook, pain, proof, a small commitment, process, offer, trust, objections,
- * then the ask. Reordering these changes the argument.
+ * hook, pain, the solution playing out (story), proof in detail, a small
+ * commitment, process, offer, trust, objections, then the ask. Reordering
+ * these changes the argument.
  */
 import Site from '../../layouts/Site.astro';
 import Hero from './Hero.astro';
 import Pain from './Pain.astro';
+import Story from './Story.astro';
 import Systems from './Systems.astro';
 import Plan from './Plan.astro';
 import Process from './Process.astro';
@@ -39,6 +41,7 @@ const faqSchema = {
 <Site lang={lang} title={d.meta.title} description={d.meta.description} schema={[faqSchema]}>
   <Hero lang={lang} />
   <Pain lang={lang} />
+  <Story lang={lang} />
   <Systems lang={lang} />
   <Plan lang={lang} />
   <Process lang={lang} />

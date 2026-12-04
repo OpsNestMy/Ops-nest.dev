@@ -12,6 +12,7 @@ import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import StickyBar from '../components/site/StickyBar.astro';
 import Cursor from '../components/site/Cursor.astro';
+import Curtain from '../components/site/Curtain.astro';
 import { HOME, SITE, type Lang } from '../consts';
 import { t, otherLang } from '../i18n';
 
@@ -121,15 +122,20 @@ const blocks = [organization, ...schema];
     <Footer lang={lang} />
     <StickyBar lang={lang} />
     <Cursor />
+    <Curtain />
 
     <script>
       import { initReveal } from '../scripts/reveal';
       import { initAnalytics } from '../scripts/analytics';
       import { initCursor } from '../scripts/cursor';
+      import { initMotion } from '../scripts/motion';
+      import { initCurtain } from '../scripts/curtain';
 
-      initReveal();
       initAnalytics();
       initCursor();
+      initCurtain();
+      initMotion();
+      initReveal();
     </script>
   </body>
 </html>

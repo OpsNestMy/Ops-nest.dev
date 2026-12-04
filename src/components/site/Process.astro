@@ -13,7 +13,7 @@ const d = t(lang);
 <section class="proc section" id={ANCHORS.process} aria-labelledby="proc-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="proc-title" class="h-section">{d.process.title}</h2>
+      <h2 id="proc-title" class="h-section" data-split>{d.process.title}</h2>
       <p class="lede">{d.process.lead}</p>
     </div>
 
@@ -158,12 +158,9 @@ const d = t(lang);
 
   if (list) {
     const items = Array.from(list.querySelectorAll<HTMLElement>('[data-step-item]'));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduced) {
-      list.style.setProperty('--progress', '1');
-      items.forEach((el) => el.classList.add('is-reached'));
-    } else {
+    // Scroll-linked, so it moves only when the visitor moves: kept for
+    // reduced motion too.
+    {
       let ticking = false;
       const update = () => {
         ticking = false;

@@ -65,14 +65,15 @@
   color-scheme: light;
 }
 
-@view-transition {
-  navigation: auto;
+/* Intro animations wait behind the page curtain (src/scripts/curtain.ts). */
+.js:not(.is-revealed) :is(header, main) *,
+.js:not(.is-revealed) :is(header, main) *::before {
+  animation-play-state: paused !important;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-out);
+/* Lenis drives smooth scrolling; native smooth scrolling would fight it. */
+html.has-smooth-scroll {
+  scroll-behavior: auto;
 }
 
 /* ---------------------------------------------------------------- Reset */
@@ -546,29 +547,18 @@ ol {
   }
 }
 
-/* ---------------------------------------------------------------- Motion off */
+/* ---------------------------------------------------------------- Reduced motion */
 
+/* Visitors who ask their device for less motion still get a living page:
+   entrances, state changes and the scroll story all stay. What goes is the
+   inertia scrolling, parallax, leaning and endless loops (handled in each
+   component and in src/scripts/motion.ts), and reveals travel a shorter way. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    transition-delay: 0ms !important;
-  }
-
   .js .reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
+    transform: translateY(10px);
   }
 }

@@ -26,11 +26,11 @@ const trades = [...d.trades.slice(0, 7), p.otherTrade];
   <div class="plan__grid wrap">
     <div class="plan__form">
       <div class="section-head">
-        <h2 id="plan-title" class="h-section">{p.title}</h2>
+        <h2 id="plan-title" class="h-section" data-split>{p.title}</h2>
         <p class="lede">{p.lead}</p>
       </div>
 
-      <form class="planner" data-plan data-config={JSON.stringify(config)}>
+      <form class="planner" data-rise="stagger" data-plan data-config={JSON.stringify(config)}>
         <fieldset class="q">
           <legend class="q__label">{p.tradeQ}</legend>
           <div class="chips">
@@ -82,7 +82,7 @@ const trades = [...d.trades.slice(0, 7), p.otherTrade];
       </form>
     </div>
 
-    <div class="plan__phone-col">
+    <div class="plan__phone-col" data-rise>
       <div class="phone" aria-live="polite">
         <div class="phone__top">
           <svg viewBox="0 0 100 87.3" class="phone__mark" aria-hidden="true">

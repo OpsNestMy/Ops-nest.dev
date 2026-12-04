@@ -10,10 +10,10 @@ const { lang } = Astro.props;
 const d = t(lang);
 ---
 
-<section class="pain section" data-tone="dark" aria-labelledby="pain-title">
+<section class="pain section" data-tone="dark" data-expand aria-labelledby="pain-title">
   <div class="pain__grid wrap">
     <div class="pain__head">
-      <h2 id="pain-title" class="h-section">{d.pain.title}</h2>
+      <h2 id="pain-title" class="h-section" data-split>{d.pain.title}</h2>
       <p class="lede">{d.pain.lead}</p>
     </div>
 
@@ -153,23 +153,13 @@ const d = t(lang);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pain__text {
-      background-size: 100% 2px;
-      color: rgb(255 255 255 / 0.55);
-    }
-
-    .pain__resolve path {
-      stroke-dashoffset: 0;
-    }
-  }
 </style>
 
 <script>
   const items = document.querySelectorAll<HTMLElement>('[data-strike]');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (reduced || !('IntersectionObserver' in window)) {
+  // Crossing out happens for everyone, reduced motion included: it is one
+  // short line drawing, and it carries meaning.
+  if (!('IntersectionObserver' in window)) {
     items.forEach((el) => el.classList.add('is-struck'));
   } else {
     const io = new IntersectionObserver(

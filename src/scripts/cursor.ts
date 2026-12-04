@@ -6,8 +6,9 @@
  * anything clickable the dome widens to hold it; over sample screens it opens
  * into a small label. Over form fields it steps aside for the native caret.
  *
- * Only runs with a fine pointer that can hover and when the visitor has not
- * asked for reduced motion. Everywhere else the native cursor is untouched.
+ * Only runs with a fine pointer that can hover (mouse or trackpad); touch
+ * screens keep their native behaviour. With reduced motion the dome stops
+ * trailing and buttons stop leaning.
  */
 
 const INTERACTIVE = 'a, button, summary, label, select, [role="tab"], [data-cursor]';
@@ -15,8 +16,10 @@ const TEXT_ENTRY = 'input:not([type="radio"]):not([type="checkbox"]), textarea, 
 
 export function initCursor(): void {
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!fine.matches || reduced.matches) return;
+  if (!fine.matches) return;
+  // With reduced motion the dome sits exactly on the pointer instead of
+  // trailing behind it.
+  const follow = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.2;
 
   const root = document.querySelector<HTMLElement>('[data-cursor-root]');
   if (!root) return;
@@ -35,8 +38,8 @@ export function initCursor(): void {
 
   const loop = () => {
     // Critically damped follow for the dome.
-    rx += (x - rx) * 0.2;
-    ry += (y - ry) * 0.2;
+    rx += (x - rx) * follow;
+    ry += (y - ry) * follow;
     ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
     raf = requestAnimationFrame(loop);
   };
@@ -89,7 +92,7 @@ export function initCursor(): void {
     if (!document.hidden) raf = requestAnimationFrame(loop);
   });
 
-  initMagnetic();
+  if (follow < 1) initMagnetic();
 }
 
 /** Primary CTAs lean toward the pointer, a few pixels at most. */

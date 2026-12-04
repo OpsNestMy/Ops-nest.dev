@@ -51,6 +51,9 @@ const ms: Dict = {
     primary: 'WhatsApp kami',
     secondary: 'Lihat contoh sistem',
     assurances: ['Berdaftar dengan SSM', 'Sistem milik anda', 'Guna alat Google yang anda sudah ada'],
+    chips: ['Tempahan baharu', 'Peringatan dihantar', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 dibayar', 'Kerja siap'],
+    scrollCue: 'Tatal untuk lihat ia berfungsi',
+    core: { title: 'Hari ini', lines: ['4 kerja ditempah', '2 sebut harga dihantar', 'RM 1,240 diterima'] },
     demo: {
       chatName: 'Pelanggan baharu',
       chatTime: '9:41',
@@ -97,6 +100,39 @@ const ms: Dict = {
       'Semua ada dalam kepala anda, jadi anda tak boleh ambil cuti.',
     ],
     resolve: 'Satu sistem menampung semuanya.',
+  },
+
+  story: {
+    title: 'Lihat satu kerja berjalan sendiri',
+    lead: 'Satu tempahan servis aircon, dari mesej pertama hingga wang masuk ke bank. Teruskan menatal.',
+    chapters: [
+      {
+        title: 'Pelanggan menempah di WhatsApp',
+        body: 'Atau melalui pautan tempahan anda. Apa pun caranya, ia direkod sebaik sahaja tiba.',
+      },
+      {
+        title: 'Ia masuk ke papan kerja',
+        body: 'Hari yang betul, juruteknik yang betul. Tiada tempahan bertindih, tiada yang hilang dalam chat.',
+      },
+      {
+        title: 'Peringatan dihantar',
+        body: 'Sehari sebelum, satu ketikan menghantar peringatan WhatsApp kepada pelanggan.',
+      },
+      {
+        title: 'Sebut harga menjadi invois',
+        body: 'Sebut harga berjenama dalam beberapa saat. Bila kerja selesai, ia bertukar menjadi invois.',
+      },
+      {
+        title: 'Bayaran dipantau',
+        body: 'Dibayar, belum dibayar atau lewat. Papan pemuka anda dikemas kini sebaik wang masuk.',
+      },
+    ],
+    reminder: 'Peringatan: servis biasa, 3 unit, Sabtu 10:00 pagi. Balas 1 untuk sahkan.',
+    reminderSent: 'Peringatan dihantar',
+    confirmed: '1',
+    paymentLabel: 'Bayaran diterima',
+    monthLabel: 'Diterima bulan ini',
+    stepLabel: 'Langkah',
   },
 
   systems: {
@@ -278,11 +314,13 @@ const ms: Dict = {
     ],
     factorsTitle: 'Apa yang mengubah harga',
     factors: [
-      'Berapa banyak sistem yang saling berhubung',
+      'Berapa banyak langkah aliran kerja yang kami sambungkan, contohnya tempahan, sebut harga, invois dan peringatan bayaran',
       'Berapa ramai yang menggunakannya',
       'Automasi seperti peringatan dan emel',
       'Memindahkan rekod sedia ada anda',
     ],
+    extras:
+      'Sambungan kepada aplikasi luar, seperti gerbang pembayaran atau mesej WhatsApp automatik, adalah pilihan dan disebut harga berasingan. Sebarang yuran yang dikenakan oleh pembekal tersebut dibayar terus kepada mereka.',
     honest:
       'Secara jujur: sistem boleh berjalan dengan akaun Google percuma. Jika anda memilih untuk melanggan Google Workspace, yuran itu dibayar kepada Google, bukan kepada kami.',
     cta: 'Dapatkan sebut harga tetap',
@@ -291,6 +329,14 @@ const ms: Dict = {
 
   about: {
     title: 'Tentang OpsNest',
+    visionLabel: 'Visi kami',
+    vision: 'Dunia di mana sesiapa sahaja boleh menjalankan perniagaan, kerana kerja remeh berjalan dengan sendirinya.',
+    missionLabel: 'Misi kami',
+    mission:
+      'Setiap hari, kami mencari kerja berulang dalam perniagaan servis dan menjadikannya sistem milik mereka, dibina dalam alat yang mereka sudah guna.',
+    storyLabel: 'Mengapa OpsNest wujud',
+    story:
+      'OpsNest bermula daripada sesuatu yang kami selalu lihat: perniagaan servis yang bagus kehilangan kerja, bayaran dan waktu malam, bukan kerana kerja yang teruk, tetapi kerana urusan pentadbiran yang tenggelam dalam chat WhatsApp dan hamparan.',
     body: 'OpsNest ialah studio Malaysia yang membina sistem operasi untuk perniagaan servis. Kami bekerja dalam alat Google yang anda sudah guna, jadi tiada langganan baharu, dan tiada apa yang terhenti jika kita berpisah.',
     principles: [
       {

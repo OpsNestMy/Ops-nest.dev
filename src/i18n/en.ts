@@ -50,6 +50,9 @@ const en = {
     primary: 'WhatsApp us',
     secondary: 'See sample systems',
     assurances: ['SSM registered', 'You own the system', 'Runs on Google tools you already use'],
+    chips: ['New booking', 'Reminder sent', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 paid', 'Job done'],
+    scrollCue: 'Scroll to see it work',
+    core: { title: 'Today', lines: ['4 jobs booked', '2 quotations sent', 'RM 1,240 collected'] },
     demo: {
       chatName: 'New customer',
       chatTime: '9:41',
@@ -96,6 +99,39 @@ const en = {
       'Everything lives in your head, so you can never take a day off.',
     ],
     resolve: 'One system catches all of it.',
+  },
+
+  story: {
+    title: 'Watch one job run itself',
+    lead: 'One aircon booking, from the first message to money in the bank. Keep scrolling.',
+    chapters: [
+      {
+        title: 'A customer books on WhatsApp',
+        body: 'Or through your booking link. Either way, it is captured the moment it arrives.',
+      },
+      {
+        title: 'It lands on the job board',
+        body: 'Right day, right technician. Nothing double booked, nothing lost in the chat.',
+      },
+      {
+        title: 'The reminder goes out',
+        body: 'The day before, one tap sends the customer a WhatsApp reminder.',
+      },
+      {
+        title: 'The quotation becomes the invoice',
+        body: 'A branded quotation in seconds. When the job is done, it turns into the invoice.',
+      },
+      {
+        title: 'The payment is tracked',
+        body: 'Paid, pending or overdue. Your dashboard updates as the money comes in.',
+      },
+    ],
+    reminder: 'Reminder: general service, 3 units, Saturday 10:00 am. Reply 1 to confirm.',
+    reminderSent: 'Reminder sent',
+    confirmed: '1',
+    paymentLabel: 'Payment received',
+    monthLabel: 'Collected this month',
+    stepLabel: 'Step',
   },
 
   systems: {
@@ -277,11 +313,13 @@ const en = {
     ],
     factorsTitle: 'What changes the price',
     factors: [
-      'How many systems connect together',
+      'How many steps of your workflow we connect, for example booking, quotation, invoice and payment reminder',
       'How many people use it',
       'Automations such as reminders and emails',
       'Bringing in your existing records',
     ],
+    extras:
+      'Connections to outside apps, such as payment gateways or automatic WhatsApp messaging, are optional and quoted separately. Any fees those providers charge are paid to them directly.',
     honest:
       'The honest part: systems can run on a free Google account. If you choose to pay for Google Workspace, that fee goes to Google, not to us.',
     cta: 'Get my fixed quote',
@@ -290,6 +328,14 @@ const en = {
 
   about: {
     title: 'About OpsNest',
+    visionLabel: 'Our vision',
+    vision: 'A world where anyone can run a business, because the busywork runs itself.',
+    missionLabel: 'Our mission',
+    mission:
+      'Every day, we find the repetitive work inside service businesses and turn it into systems they own, built in the tools they already use.',
+    storyLabel: 'Why OpsNest exists',
+    story:
+      'OpsNest started with something we kept seeing: good service businesses losing jobs, payments and evenings, not to bad work, but to admin buried in WhatsApp chats and spreadsheets.',
     body: 'OpsNest is a Malaysian studio that builds operations systems for service businesses. We work inside the Google tools you already use, so there is nothing new to subscribe to, and nothing switches off if we part ways.',
     principles: [
       {

@@ -14,7 +14,7 @@ const d = t(lang);
 <section class="faq section" id={ANCHORS.faq} aria-labelledby="faq-title">
   <div class="faq__grid wrap">
     <div class="faq__head">
-      <h2 id="faq-title" class="h-section">{d.faq.title}</h2>
+      <h2 id="faq-title" class="h-section" data-split>{d.faq.title}</h2>
       <a
         class="link"
         href={waLink(SITE.phone.e164, d.whatsappDefault)}
@@ -25,7 +25,7 @@ const d = t(lang);
       >
     </div>
 
-    <div class="faq__list">
+    <div class="faq__list" data-rise="stagger">
       {
         d.faq.items.map((item, i) => (
           <details class="qa" name="faq" open={i === 0}>

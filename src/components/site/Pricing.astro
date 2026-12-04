@@ -18,10 +18,10 @@ const wa = waLink(SITE.phone.e164, pr.ctaMessage);
 <section class="price section" id={ANCHORS.pricing} aria-labelledby="price-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="price-title" class="h-section">{pr.title}</h2>
+      <h2 id="price-title" class="h-section" data-split>{pr.title}</h2>
     </div>
 
-    <div class="receipt-wrap reveal">
+    <div class="receipt-wrap" data-rise>
     <div class="receipt">
       <div class="receipt__main">
         <p class="receipt__from">{pr.from}</p>
@@ -78,7 +78,10 @@ const wa = waLink(SITE.phone.e164, pr.ctaMessage);
         </div>
       </div>
 
-      <p class="receipt__honest">{pr.honest}</p>
+      <div class="receipt__notes">
+        <p>{pr.extras}</p>
+        <p>{pr.honest}</p>
+      </div>
     </div>
     </div>
   </div>
@@ -186,8 +189,10 @@ const wa = waLink(SITE.phone.e164, pr.ctaMessage);
     color: var(--forest);
   }
 
-  .receipt__honest {
+  .receipt__notes {
     grid-column: 1 / -1;
+    display: grid;
+    gap: 0.6rem;
     padding: 1.1rem 1.35rem;
     border-radius: var(--r-md);
     background: var(--canvas);

@@ -49,11 +49,11 @@ const overdue = ['RM 1,250.00', 'RM 980.00', 'RM 920.00'];
 <section class="systems section" id={ANCHORS.systems} aria-labelledby="systems-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="systems-title" class="h-section">{s.title}</h2>
+      <h2 id="systems-title" class="h-section" data-split>{s.title}</h2>
       <p class="lede">{s.lead}</p>
     </div>
 
-    <div class="sys" data-systems>
+    <div class="sys" data-systems data-rise>
       <div class="sys__tabs" role="tablist" aria-label={s.tabsLabel} aria-orientation="vertical">
         {
           s.items.map((item, i) => (
@@ -344,7 +344,7 @@ const overdue = ['RM 1,250.00', 'RM 980.00', 'RM 920.00'];
       </div>
     </div>
 
-    <p class="sys__proof">
+    <p class="sys__proof" data-rise>
       <svg viewBox="0 0 100 87.3" aria-hidden="true" focusable="false">
         <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" style="stroke:var(--sage)"></path>
         <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" style="stroke:var(--amber)"></path>

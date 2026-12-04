@@ -16,13 +16,29 @@ const icons = ['key', 'calendar', 'chat'] as const;
 
 <section class="about section" id={ANCHORS.about} aria-labelledby="about-title">
   <div class="wrap">
+    <div class="vision">
+      <p class="vision__label">{a.visionLabel}</p>
+      <p class="vision__text" data-fill>{a.vision}</p>
+    </div>
+
+    <div class="about__cols" data-rise="stagger">
+      <div>
+        <h3 class="about__label">{a.missionLabel}</h3>
+        <p class="about__para">{a.mission}</p>
+      </div>
+      <div>
+        <h3 class="about__label">{a.storyLabel}</h3>
+        <p class="about__para">{a.story}</p>
+      </div>
+    </div>
+
     <div class="about__top">
       <div class="about__intro">
-        <h2 id="about-title" class="h-section">{a.title}</h2>
+        <h2 id="about-title" class="h-section" data-split>{a.title}</h2>
         <p class="lede">{a.body}</p>
       </div>
 
-      <aside class="cert reveal" aria-label={a.registered}>
+      <aside class="cert" data-rise aria-label={a.registered}>
         <svg class="cert__mark" viewBox="0 0 100 87.3" aria-hidden="true" focusable="false">
           <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0"></path>
           <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19"></path>
@@ -52,7 +68,7 @@ const icons = ['key', 'calendar', 'chat'] as const;
       </aside>
     </div>
 
-    <ul class="principles">
+    <ul class="principles" data-rise="stagger">
       {
         a.principles.map((p, i) => (
           <li>
@@ -69,6 +85,47 @@ const icons = ['key', 'calendar', 'chat'] as const;
 </section>
 
 <style>
+  /* The vision is the loudest sentence on the page: it fills in word by word
+     as you scroll through it. */
+  .vision {
+    padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .vision__label,
+  .about__label {
+    margin-bottom: 1.25rem;
+    font-family: var(--f-display);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    color: var(--sage);
+  }
+
+  .vision__text {
+    font-family: var(--f-display);
+    font-size: clamp(2.25rem, 1rem + 4.6vw, 5.25rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--forest);
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .about__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3rem) clamp(4rem, 3rem + 4vw, 7rem);
+    border-top: 2px solid var(--forest);
+  }
+
+  .about__para {
+    font-size: var(--t-md);
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 34rem;
+  }
+
   .about__top {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -183,6 +240,7 @@ const icons = ['key', 'calendar', 'chat'] as const;
   }
 
   @media (max-width: 860px) {
+    .about__cols,
     .about__top,
     .principles {
       grid-template-columns: 1fr;

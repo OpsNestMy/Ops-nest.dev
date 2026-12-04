@@ -37,13 +37,14 @@ The home page is a funnel. `src/components/site/Home.astro` defines the order:
 
 | # | Section | Job in the funnel |
 |---|---|---|
-| 1 | `Hero` | Hook. Names the pain ("running your business from chat history"), states the offer and price, first WhatsApp button. The animated demo shows a WhatsApp booking becoming a job, a quotation and a paid invoice. |
+| 1 | `Hero` | Hook. Names the pain ("running your business from chat history"), states the offer and price, first WhatsApp button. Beside it, the pieces of a service business (booking, reminder, quotation, invoice, payment) float around the brand mark and fly into it as you scroll. |
 | 2 | `Pain` | Recognition. Five everyday leaks, each crossed out as you scroll, ending on "One system catches all of it." |
+| 2b | `Story` | The solution playing out. A pinned, scroll-driven sequence: one aircon booking goes from WhatsApp message to job board, reminder, quotation to invoice, and payment, in step with the scroll. |
 | 3 | `Systems` | Proof. Three sample systems (bookings, quotation to invoice, owner dashboard) with sample data and redacted customer details. The quotation really converts to an invoice when clicked. |
 | 4 | `Plan` | Micro-commitment. Visitors tick what they need; the answers become a pre-filled WhatsApp message. |
 | 5 | `Process` | Removes fear of the unknown: five steps, price known before work starts. |
 | 6 | `Pricing` | The offer: from RM 499, paid once, what is included, what changes the price, the honest note about Google costs. |
-| 7 | `About` | Trust without a founder photo: principles plus the SSM registration card. |
+| 7 | `About` | Why the business exists: the vision (filled in word by word as you scroll), the mission, the origin story, principles and the SSM registration card. No founder photo or name. |
 | 8 | `FAQ` | Objections. |
 | 9 | `Contact` | The ask: WhatsApp first, a form as the fallback. |
 
@@ -105,11 +106,30 @@ never re-typed in a font.
 
 ### Motion
 
-One orchestrated load: the logo's three arcs draw (dome, cradle, lift), the
-headline rises line by line, the large nest behind the demo draws, then the
-demo loops. After that, motion answers the visitor: struck-through pain points,
-tab changes, the quotation flipping into an invoice, the process line filling
-as you scroll, buttons whose amber "lift" arc draws on hover.
+Libraries: **GSAP** (with ScrollTrigger and SplitText) and **Lenis**. GSAP,
+including all its plugins, has been free for commercial use since April 2025.
+Both are bundled with the site, so there are no outside script requests.
+
+- **Page curtain** (`Curtain.astro`, `src/scripts/curtain.ts`): on the first
+  visit the brand mark draws on deep green and the curtain lifts; later pages
+  lift quickly. Following a link to another page (including the language
+  switch) drops the curtain first, so pages never cut.
+- **Smooth scrolling** (Lenis) with in-page links that glide.
+- **Hero**: headline rises line by line, the nest draws, chips pop in and
+  float; on scroll they fly into the centre card; with a mouse they drift by
+  depth.
+- **Story**: scroll-scrubbed GSAP timeline (`Story.astro`).
+- **Section headlines** rise word by word out of a mask (`data-split`).
+- **Blocks** fade up as they arrive (`data-rise`).
+- **Dark sections** arrive as an inset card that widens to full width
+  (`data-expand`).
+- **Vision** fills in word by word as you scroll through it (`data-fill`).
+- **Trades marquee** leans with scroll speed; the **footer** rises out from
+  under the page.
+- **Buttons**: the amber "lift" arc draws on hover; main buttons lean toward
+  the pointer.
+
+All attribute-driven motion lives in `src/scripts/motion.ts`.
 
 **Custom cursor** (`src/scripts/cursor.ts`): an amber dot (the lift) with a
 forest dome that follows. It widens over anything clickable, turns into a
@@ -117,8 +137,11 @@ forest dome that follows. It widens over anything clickable, turns into a
 gets out of the way over form fields. It only runs on a mouse or trackpad;
 touch screens keep their normal behaviour.
 
-`prefers-reduced-motion` turns every animation off, shows the demo's final
-frame, and disables the custom cursor.
+**Reduced motion** (the "Animation effects" switch on Windows, "Reduce
+motion" on Mac and phones): the site stays alive but calm. Entrances, the
+curtain, the scroll story and state changes stay. Smooth-scroll inertia,
+parallax, leaning, floating and endless loops go, and reveals travel a shorter
+distance. The custom cursor stays but sits exactly on the pointer.
 
 ---
 
@@ -184,6 +207,8 @@ src/
   pages/                    index, privacy, terms, thank-you, 404
   pages/ms/                 The same pages in Malay
   scripts/cursor.ts         Custom cursor and magnetic buttons
+  scripts/motion.ts         Smooth scroll, reveals, parallax, section transitions
+  scripts/curtain.ts        Page curtain between pages
   scripts/reveal.ts         Scroll reveal for large blocks
   scripts/analytics.ts      Event shim
   styles/site.css           Tokens and shared primitives
