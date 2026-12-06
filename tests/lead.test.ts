@@ -97,7 +97,8 @@ describe('POST /api/lead', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].url).toBe(WEBHOOK);
     expect(sent[0].body.lead).toMatchObject({ name: 'Aisyah', phone: '+60123456789', trade: 'Aircon servicing', lang: 'en' });
-    expect(sent[0].body.to).toBe('hello@ops-nest.dev');
+    // Recipient must stay where the live site already sends leads.
+    expect(sent[0].body.to).toBe('opsnest.my@gmail.com');
   });
 
   it('redirects a no-JS English post to /thank-you', async () => {

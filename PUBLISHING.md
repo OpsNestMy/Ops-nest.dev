@@ -78,10 +78,11 @@ The first time, `wrangler` opens a browser window to sign in to Cloudflare.
 1. Open https://ops-nest.dev and https://ops-nest.dev/ms
 2. Tap **WhatsApp us**: WhatsApp should open with a message ready to send to
    +60 17-545 2345.
-3. Fill in the form at the bottom with your own details. You should get an
-   email at `hello@ops-nest.dev`. If not, check in Cloudflare (**Settings,
-   Variables and secrets**) that `RESEND_API_KEY` is set, and that
-   `LEAD_TO_EMAIL` is either removed or set to `hello@ops-nest.dev`.
+3. Fill in the form at the bottom with your own details. The email arrives
+   where it always has: the deploy keeps your Cloudflare email settings
+   (`keep_vars` in `wrangler.jsonc`), and nothing about how emails are sent
+   has changed. Only the content is new (WhatsApp number and type of
+   business, plus a Reply on WhatsApp button).
 4. Google Search Console: request indexing of the home page and `/ms`, so the
    new favicon and the Malay page show up in search.
 

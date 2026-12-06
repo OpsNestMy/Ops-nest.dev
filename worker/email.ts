@@ -42,7 +42,8 @@ export interface EmailEnv {
   LEAD_FROM_EMAIL?: string;
 }
 
-const DEFAULT_TO = 'hello@ops-nest.dev';
+// Unchanged from the live site on purpose: where leads already go.
+const DEFAULT_TO = 'opsnest.my@gmail.com';
 /** Resend's shared sender works before a domain is verified. */
 const DEFAULT_FROM = 'OpsNest Website <onboarding@resend.dev>';
 

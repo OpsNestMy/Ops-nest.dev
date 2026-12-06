@@ -165,14 +165,15 @@ The notification email includes a **Reply on WhatsApp** link for the lead.
 | `RESEND_API_KEY` (secret) | One of these two | Resend API key |
 | `LEAD_WEBHOOK_URL` (secret) | One of these two | Any webhook instead of Resend |
 | `LEAD_WEBHOOK_TOKEN` (secret) | No | Bearer token for the webhook |
-| `LEAD_TO_EMAIL` | No | Recipient. Defaults to `hello@ops-nest.dev` |
+| `LEAD_TO_EMAIL` | No | Recipient. Defaults to `opsnest.my@gmail.com`, the same as the previous site |
 | `LEAD_FROM_EMAIL` | No | Sender, once the domain is verified with Resend |
 | `EMAIL_PROVIDER` | No | `resend` or `webhook`, if both are set |
 | `PUBLIC_TURNSTILE_SITE_KEY` | No | Build time. Enables Turnstile |
 | `TURNSTILE_SECRET_KEY` (secret) | No | Verifies Turnstile |
 
-> If `LEAD_TO_EMAIL` is still set to the old Gmail address in Cloudflare, it
-> overrides the new default. Update or remove it.
+> `wrangler.jsonc` sets `keep_vars: true`, so deploying never removes the
+> variables you set in the Cloudflare dashboard. Secrets (`RESEND_API_KEY`)
+> are always kept. The email setup on the live site carries over untouched.
 
 Spam protection: honeypot field, a 2.5 second time trap, optional Turnstile,
 optional per-IP limit (bind a KV namespace called `RATE_LIMIT`).
