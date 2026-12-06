@@ -1,0 +1,51 @@
+---
+/**
+ * The one button. Renders a link when given href, otherwise a <button>.
+ * Every variant carries the lift arc that draws in on hover.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  href?: string;
+  variant?: 'forest' | 'amber' | 'light' | 'line';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: 'chat' | 'mail' | 'calendar';
+  type?: 'button' | 'submit';
+  external?: boolean;
+  magnetic?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'forest',
+  size = 'md',
+  icon,
+  type = 'button',
+  external = false,
+  magnetic = false,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const classes = [
+  'btn',
+  variant !== 'forest' && `btn--${variant}`,
+  size !== 'md' && `btn--${size}`,
+  className,
+];
+
+const Tag = href ? 'a' : 'button';
+const linkProps = href
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) }
+  : { type };
+---
+
+<Tag class:list={classes} data-magnetic={magnetic ? '' : undefined} {...linkProps} {...rest}>
+  {icon && <Icon name={icon} class="btn__icon" />}
+  <span class="btn__label" data-btn-label><slot /></span>
+  <svg class="btn__arc" viewBox="0 0 36 10" aria-hidden="true" focusable="false">
+    <path d="M3 3 Q18 13 33 3" pathLength="1"></path>
+  </svg>
+</Tag>

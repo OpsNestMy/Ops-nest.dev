@@ -1,0 +1,917 @@
+---
+/**
+ * "Watch one job run itself": a pinned, scroll-driven story.
+ *
+ * The section is several screens tall; its inner frame sticks to the
+ * viewport while a GSAP timeline, scrubbed by the scroll position, plays one
+ * aircon booking through five chapters: booking form, job board, reminder
+ * (opened in WhatsApp, sent by the owner), quotation to invoice, payment
+ * (marked as paid). Everything shown is plain Google Apps Script: no paid
+ * APIs, nothing the site cannot honestly promise. Scrolling back plays it backwards.
+ *
+ * Without JavaScript every layer simply shows in its final state.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../../consts';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const s = d.story;
+const demo = d.hero.demo;
+const q = d.systems.mock.quote;
+
+const lines = [
+  { qty: 3, price: 70 },
+  { qty: 1, price: 180 },
+  { qty: 1, price: 60 },
+];
+const rm = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`;
+const total = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+---
+
+<section class="story" id="story" aria-labelledby="story-title" data-story>
+  <div class="story__pin">
+    <div class="story__grid wrap">
+      <div class="story__text">
+        <h2 id="story-title" class="story__title">{s.title}</h2>
+        <p class="story__lead">{s.lead}</p>
+
+        <ol class="chapters" data-chapters>
+          {
+            s.chapters.map((c, i) => (
+              <li class:list={['chapter', i === 0 && 'is-active']} data-chapter={i}>
+                <span class="chapter__num mono">{String(i + 1).padStart(2, '0')}</span>
+                <span class="chapter__body">
+                  <span class="chapter__title">{c.title}</span>
+                  <span class="chapter__copy">{c.body}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="rail" aria-hidden="true">
+          <span class="rail__fill" data-rail></span>
+        </div>
+        <p class="story__count mono" aria-hidden="true">
+          {s.stepLabel} <span data-count>1</span>/{s.chapters.length}
+        </p>
+      </div>
+
+      <div class="story__stage" aria-hidden="true">
+        <div class="stage-in">
+          <span class="tag-sample story__sample">{d.systems.sample}</span>
+
+          <!-- 2. Job board -->
+          <div class="layer board window" data-layer="board">
+            <div class="window__bar">
+              <span class="window__dots"><i></i><i></i><i></i></span>
+              <span class="window__title">{demo.boardTitle}</span>
+            </div>
+            <div class="board__body">
+              <p class="board__day">{demo.day}</p>
+              <div class="board__cols">
+                <div class="board__col">
+                  <p class="board__tech"><span class="avatar" style="--hue:155">H</span>{demo.techA}</p>
+                  <div class="job">
+                    <span class="job__time mono">{demo.jobExistingTime}</span>
+                    <span class="job__name">{demo.jobExisting}</span>
+                    <span class="redact" style="width:62%"></span>
+                  </div>
+                </div>
+                <div class="board__col">
+                  <p class="board__tech"><span class="avatar" style="--hue:40">W</span>{demo.techB}</p>
+                  <div class="job job--new" data-layer="job">
+                    <span class="job__tag">{demo.jobNewTag}</span>
+                    <span class="job__time mono">{demo.jobTime}</span>
+                    <span class="job__name">{demo.jobNew}</span>
+                    <span class="redact" style="width:54%"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. Booking form (a Google Form or Apps Script page) -->
+          <div class="layer bform" data-layer="chat">
+            <p class="bform__title"><Icon name="calendar" size={15} />{s.form.title}</p>
+            <div class="bform__field">
+              <span class="bform__label">{s.form.service}</span>
+              <span class="bform__input"><span data-layer="f1">{s.form.serviceValue}</span></span>
+            </div>
+            <div class="bform__field">
+              <span class="bform__label">{s.form.date}</span>
+              <span class="bform__input"><span class="mono" data-layer="f2">{s.form.dateValue}</span></span>
+            </div>
+            <div class="bform__field">
+              <span class="bform__label">{s.form.name}</span>
+              <span class="bform__input"><span class="redact" style="width:55%" data-layer="f3"></span></span>
+            </div>
+            <span class="bform__submit" data-layer="submit">{s.form.submit}</span>
+            <p class="bform__saved" data-layer="saved"><Icon name="check" size={13} />{s.form.saved}</p>
+          </div>
+
+          <!-- 3. Reminder -->
+          <div class="layer remind" data-layer="remind">
+            <p class="remind__label"><Icon name="chat" size={14} />{s.reminderReady}</p>
+            <p class="remind__bubble">{s.reminder}</p>
+            <p class="remind__open" data-layer="reply">
+              <Icon name="chat" size={14} />
+              {s.openWhatsApp}
+            </p>
+          </div>
+
+          <!-- 4. Quotation to invoice -->
+          <div class="layer doc" data-layer="doc">
+            <div class="doc__head">
+              <div class="doc__brand">
+                <span class="doc__logo"></span>
+                <span>{q.yourCompany}</span>
+              </div>
+              <div class="doc__meta mono">
+                <span class="doc__swap">
+                  <span class="doc__type" data-layer="typeQ">{q.docQuote}</span>
+                  <span class="doc__type doc__type--b" data-layer="typeI">{q.docInvoice}</span>
+                </span>
+                <span class="doc__swap">
+                  <span data-layer="noQ">Q-2026-014</span>
+                  <span class="doc__type--b" data-layer="noI">INV-2026-014</span>
+                </span>
+              </div>
+            </div>
+            <div class="doc__rule"></div>
+            <div class="doc__to">
+              <span class="doc__label mono">{q.billTo}</span>
+              <span class="redact" style="width:46%"></span>
+            </div>
+            <table class="doc__items">
+              <tbody>
+                {
+                  lines.map((l, i) => (
+                    <tr>
+                      <td>{q.lines[i]}</td>
+                      <td class="mono">{rm(l.qty * l.price)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>{q.total}</td>
+                  <td class="mono">{rm(total)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            <span class="stamp" data-layer="stamp">{demo.paid}</span>
+          </div>
+
+          <!-- 5. Payment -->
+          <div class="layer pay" data-layer="pay">
+            <div class="pay__row">
+              <span class="pay__icon"><Icon name="check" size={16} /></span>
+              <span>
+                <span class="pay__label">{s.paymentLabel}</span>
+                <span class="pay__amount mono">{rm(total)}</span>
+              </span>
+            </div>
+            <div class="pay__month">
+              <span>{s.monthLabel}</span>
+              <span class="mono">RM <span data-layer="counter">18,420</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    position: relative;
+    height: 520vh;
+    background: var(--canvas);
+  }
+
+  /* The pinned frame leaves room for the sticky header (4rem). */
+  .story__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    align-items: center;
+    padding-top: 4rem;
+    overflow: clip;
+  }
+
+  .story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+
+  .story__title {
+    font-size: var(--t-xl);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  .story__lead {
+    margin: 1rem 0 2rem;
+    color: var(--muted);
+    max-width: 30rem;
+  }
+
+  .chapters {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  /* Inactive chapters step back in colour, not in opacity, so they stay
+     readable (4.5:1 or better). */
+  .chapter {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    color: var(--muted);
+    transition: color 500ms var(--ease-out);
+  }
+
+  .chapter.is-active {
+    color: var(--ink);
+  }
+
+  .chapter__num {
+    padding-top: 0.2rem;
+    font-size: var(--t-xs);
+    color: var(--muted);
+    transition: color 500ms var(--ease-out);
+  }
+
+  .chapter.is-active .chapter__num,
+  .chapter.is-done .chapter__num {
+    color: var(--sage);
+  }
+
+  .chapter__title {
+    display: block;
+    color: inherit;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--t-md);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .chapter__copy {
+    display: block;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 600ms var(--ease-out), margin 600ms var(--ease-out);
+  }
+
+  .chapter.is-active .chapter__copy {
+    max-height: 6rem;
+    margin-top: 0.3rem;
+  }
+
+  .rail {
+    position: relative;
+    height: 3px;
+    margin-top: 1.75rem;
+    border-radius: 3px;
+    background: var(--stone);
+    overflow: hidden;
+    max-width: 24rem;
+  }
+
+  .rail__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--forest);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .story__count {
+    display: none;
+    margin-top: 0.75rem;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------ Stage */
+
+  .story__stage {
+    container-type: inline-size;
+  }
+
+  .stage-in {
+    position: relative;
+    aspect-ratio: 1 / 0.86;
+    font-size: clamp(9px, 2.05cqi, 14px);
+    border-radius: 2.4em;
+    background:
+      radial-gradient(110% 80% at 100% 0%, rgb(111 174 149 / 0.2), transparent 60%),
+      var(--mist);
+  }
+
+  .story__sample {
+    position: absolute;
+    left: 1.6em;
+    bottom: 1.4em;
+    font-size: 0.9em;
+  }
+
+  .layer {
+    position: absolute;
+    will-change: transform, opacity;
+  }
+
+  /* Board */
+  .board {
+    left: 5%;
+    top: 22%;
+    width: 64%;
+  }
+
+  .board__body {
+    padding: 1.1em 1.2em 1.3em;
+  }
+
+  .board__day {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.15em;
+    margin-bottom: 0.75em;
+  }
+
+  .board__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75em;
+  }
+
+  .board__col {
+    display: grid;
+    align-content: start;
+    gap: 0.6em;
+    padding: 0.7em;
+    border-radius: 0.9em;
+    background: #f6f7f2;
+    min-height: 10em;
+  }
+
+  .board__tech {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: hsl(var(--hue) 35% 88%);
+    color: hsl(var(--hue) 45% 28%);
+    font-family: var(--f-display);
+    font-size: 0.75em;
+    font-weight: 800;
+  }
+
+  .job {
+    position: relative;
+    display: grid;
+    gap: 0.25em;
+    padding: 0.6em 0.7em;
+    border-radius: 0.6em;
+    background: var(--white);
+    box-shadow: var(--lift-1);
+    border-left: 0.22em solid var(--sage);
+    font-size: 0.86em;
+  }
+
+  .job__time {
+    font-size: 0.85em;
+    color: #4a5852;
+  }
+
+  .job__name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .job--new {
+    border-left-color: var(--amber);
+    box-shadow: 0 0 0 2px rgb(244 197 66 / 0.55), var(--lift-1);
+  }
+
+  .job__tag {
+    position: absolute;
+    top: 0.5em;
+    right: 0.55em;
+    padding: 0.05em 0.45em;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--ink);
+    font-size: 0.75em;
+    font-weight: 700;
+  }
+
+  /* Booking form */
+  .bform {
+    left: 7%;
+    top: 5%;
+    width: 46%;
+    display: grid;
+    gap: 0.6em;
+    padding: 1em 1.05em 1.1em;
+    border-radius: 1.1em;
+    background: var(--white);
+    box-shadow: var(--lift-2);
+    border-top: 0.3em solid var(--forest);
+    z-index: 3;
+  }
+
+  .bform__title {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.05em;
+    color: var(--forest);
+  }
+
+  .bform__field {
+    display: grid;
+    gap: 0.2em;
+  }
+
+  .bform__label {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: #4a5852;
+  }
+
+  .bform__input {
+    display: flex;
+    align-items: center;
+    min-height: 2.2em;
+    padding: 0 0.7em;
+    border-radius: 0.5em;
+    background: #f5f7f2;
+    box-shadow: inset 0 0 0 1px var(--stone);
+    font-size: 0.88em;
+  }
+
+  .bform__submit {
+    justify-self: start;
+    margin-top: 0.2em;
+    padding: 0.5em 1.1em;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 0.88em;
+  }
+
+  .bform__saved {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--sage);
+    font-size: 0.82em;
+    font-weight: 600;
+  }
+
+  /* Reminder */
+  .remind {
+    right: 4%;
+    top: 12%;
+    width: 44%;
+    padding: 0.9em;
+    border-radius: 1.1em;
+    background: var(--deep);
+    color: var(--white);
+    box-shadow: var(--lift-3);
+    z-index: 4;
+  }
+
+  .remind__label {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-bottom: 0.6em;
+    color: var(--mint);
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .remind__bubble {
+    padding: 0.65em 0.8em;
+    border-radius: 0.9em 0.9em 0.2em 0.9em;
+    background: var(--forest);
+    font-size: 0.92em;
+    line-height: 1.45;
+  }
+
+  .remind__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: 0.7em;
+    padding: 0.45em 0.95em;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--ink);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 0.9em;
+  }
+
+  /* Document */
+  .doc {
+    right: 7%;
+    top: 30%;
+    width: 50%;
+    padding: 1.4em 1.4em 1.3em;
+    border-radius: 0.6em;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgb(23 76 60 / 0.06),
+      var(--lift-3);
+    font-size: 0.92em;
+    z-index: 5;
+  }
+
+  .doc__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8em;
+  }
+
+  .doc__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 0.92em;
+  }
+
+  .doc__logo {
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 0.4em;
+    background: repeating-linear-gradient(-45deg, #c9d3ce 0 3px, #d9e1dd 3px 6px);
+  }
+
+  .doc__meta {
+    display: grid;
+    justify-items: end;
+    gap: 0.15em;
+    font-size: 0.8em;
+    color: var(--muted);
+  }
+
+  .doc__swap {
+    display: grid;
+    justify-items: end;
+  }
+
+  .doc__swap > * {
+    grid-area: 1 / 1;
+  }
+
+  .doc__type {
+    color: var(--forest);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 1.1em;
+  }
+
+  :global(.js) .doc__type--b {
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) [data-layer='typeQ'],
+  :global(html:not(.js)) [data-layer='noQ'] {
+    opacity: 0;
+  }
+
+  .doc__rule {
+    height: 2px;
+    margin: 0.9em 0 1em;
+    border-radius: 2px;
+    background: var(--forest);
+  }
+
+  .doc__to {
+    display: grid;
+    gap: 0.4em;
+    margin-bottom: 1em;
+  }
+
+  .doc__label {
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .doc__items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+
+  .doc__items td {
+    padding: 0.5em 0;
+    border-bottom: 1px solid var(--stone-soft);
+  }
+
+  .doc__items td:last-child {
+    text-align: right;
+  }
+
+  .doc__items tfoot td {
+    padding-top: 0.8em;
+    border: 0;
+    font-weight: 700;
+  }
+
+  .doc__items tfoot .mono {
+    color: var(--forest);
+    font-size: 1.15em;
+  }
+
+  .stamp {
+    position: absolute;
+    right: 1.4em;
+    top: 4.9em;
+    padding: 0.25em 0.75em;
+    border: 0.18em solid var(--forest);
+    border-radius: 0.4em;
+    color: var(--forest);
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.4em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    rotate: -10deg;
+  }
+
+  /* Payment */
+  .pay {
+    left: 9%;
+    bottom: 9%;
+    width: 50%;
+    padding: 1em 1.1em;
+    border-radius: 1.1em;
+    background: var(--white);
+    box-shadow: var(--lift-3);
+    z-index: 6;
+  }
+
+  .pay__row {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+  }
+
+  .pay__icon {
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--ink);
+  }
+
+  .pay__label {
+    display: block;
+    font-weight: 600;
+  }
+
+  .pay__amount {
+    display: block;
+    font-size: 1.5em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+  }
+
+  .pay__month {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.8em;
+    padding-top: 0.7em;
+    border-top: 1px dashed var(--stone);
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+
+  .pay__month .mono {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ------------------------------------------------------------ Responsive */
+
+  @media (max-width: 960px) {
+    .story {
+      height: 460vh;
+    }
+
+    .story__pin {
+      align-items: start;
+      padding-top: 4.75rem;
+    }
+
+    .story__grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .story__stage {
+      order: -1;
+      width: min(100%, 30rem);
+      justify-self: center;
+    }
+
+    .story__title {
+      font-size: clamp(1.5rem, 1rem + 3vw, 2.25rem);
+      max-width: none;
+    }
+
+    .story__lead,
+    .rail {
+      display: none;
+    }
+
+    .chapter {
+      display: none;
+      padding: 0;
+    }
+
+    .chapter.is-active {
+      display: grid;
+    }
+
+    .chapter__copy {
+      max-height: none;
+      margin-top: 0.3rem;
+    }
+
+    .story__count {
+      display: block;
+    }
+  }
+
+  /* Short windows (laptops, browser panes): tighten so everything fits. */
+  @media (max-height: 820px) and (min-width: 961px) {
+    .story__title {
+      font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+    }
+
+    .story__lead {
+      margin: 0.6rem 0 1rem;
+    }
+
+    .chapter {
+      padding: 0.4rem 0;
+    }
+
+    .stage-in {
+      max-height: calc(100svh - 7rem);
+      margin-inline: auto;
+      aspect-ratio: 1 / 0.86;
+      width: min(100%, calc((100svh - 7rem) / 0.86));
+    }
+  }
+
+  @media (max-height: 680px) and (min-width: 961px) {
+    .story__lead {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('[data-story]');
+
+  if (section) {
+    const $ = (name: string) => section.querySelector<HTMLElement>(`[data-layer="${name}"]`)!;
+    const chapters = Array.from(section.querySelectorAll<HTMLElement>('[data-chapter]'));
+    const rail = section.querySelector<HTMLElement>('[data-rail]');
+    const count = section.querySelector<HTMLElement>('[data-count]');
+    const counter = $('counter');
+    const N = chapters.length;
+
+    const money = (n: number) => Math.round(n).toLocaleString('en-MY');
+    const from = 17970;
+    const to = 18420;
+    const tally = { v: from };
+
+    // Starting positions: everything waits off stage.
+    gsap.set($('chat'), { opacity: 0, y: 40, scale: 0.96 });
+    gsap.set($('board'), { opacity: 0, y: 70, scale: 0.95 });
+    gsap.set($('job'), { opacity: 0, y: -40, scale: 0.85 });
+    gsap.set($('remind'), { opacity: 0, x: 60, rotate: 3 });
+    gsap.set($('reply'), { opacity: 0, y: 10 });
+    gsap.set([$('f1'), $('f2'), $('f3')], { opacity: 0, x: -8 });
+    gsap.set($('submit'), { opacity: 0.45 });
+    gsap.set($('saved'), { opacity: 0, y: 6 });
+    gsap.set($('doc'), { opacity: 0, y: 120, rotate: 5 });
+    gsap.set($('stamp'), { opacity: 0, scale: 2.2 });
+    gsap.set($('pay'), { opacity: 0, y: 60 });
+    counter.textContent = money(from);
+
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.35 } });
+
+    // 1. The customer fills in the booking form and submits it.
+    tl.to($('chat'), { opacity: 1, y: 0, scale: 1 }, 0.05)
+      .to($('f1'), { opacity: 1, x: 0, duration: 0.15 }, 0.3)
+      .to($('f2'), { opacity: 1, x: 0, duration: 0.15 }, 0.42)
+      .to($('f3'), { opacity: 1, x: 0, duration: 0.15 }, 0.54)
+      .to($('submit'), { opacity: 1, scale: 0.94, duration: 0.08 }, 0.66)
+      .to($('submit'), { scale: 1, duration: 0.1 }, 0.74)
+      .to($('saved'), { opacity: 1, y: 0, duration: 0.15 }, 0.78);
+
+    // 2. It becomes a job on the board.
+    tl.to($('board'), { opacity: 1, y: 0, scale: 1 }, 1.0)
+      .to($('chat'), { x: '28%', y: '120%', scale: 0.45, opacity: 0, ease: 'power2.in', duration: 0.4 }, 1.3)
+      .to($('job'), { opacity: 1, y: 0, scale: 1, ease: 'back.out(1.8)' }, 1.6);
+
+    // 3. The reminder goes out and the customer confirms.
+    tl.to($('board'), { opacity: 0.88, scale: 0.97, filter: 'saturate(0.6)' }, 2.0)
+      .to($('remind'), { opacity: 1, x: 0, rotate: 0 }, 2.05)
+      .to($('reply'), { opacity: 1, y: 0, ease: 'back.out(2)' }, 2.5);
+
+    // 4. The quotation arrives, then turns into the invoice.
+    tl.to($('remind'), { opacity: 0.85, scale: 0.95 }, 3.0)
+      .to($('doc'), { opacity: 1, y: 0, rotate: 1.5 }, 3.05)
+      .to([$('typeQ'), $('noQ')], { opacity: 0, y: -6, duration: 0.15 }, 3.6)
+      .fromTo([$('typeI'), $('noI')], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2 }, 3.65);
+
+    // 5. Paid.
+    tl.to($('doc'), { rotate: 0 }, 4.0)
+      .to($('pay'), { opacity: 1, y: 0 }, 4.05)
+      .to($('stamp'), { opacity: 1, scale: 1, ease: 'back.out(2.2)', duration: 0.25 }, 4.4)
+      .to(
+        tally,
+        {
+          v: to,
+          duration: 0.45,
+          ease: 'power1.out',
+          onUpdate: () => {
+            counter.textContent = money(tally.v);
+          },
+        },
+        4.35
+      )
+      .to({}, { duration: 0.15 }, 4.85);
+
+    const setChapter = (progress: number) => {
+      const index = Math.min(N - 1, Math.floor(progress * N));
+      chapters.forEach((c, i) => {
+        c.classList.toggle('is-active', i === index);
+        c.classList.toggle('is-done', i < index);
+      });
+      if (rail) rail.style.transform = `scaleX(${progress})`;
+      if (count) count.textContent = String(index + 1);
+    };
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: 'bottom bottom',
+      animation: tl,
+      scrub: 0.7,
+      onUpdate: (self) => setChapter(self.progress),
+    });
+  }
+</script>

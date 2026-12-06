@@ -2,18 +2,22 @@
  * Email delivery adapter.
  *
  * The rest of the codebase knows nothing about which provider sends the mail.
- * Swapping providers means editing this file only — no frontend change, no
+ * Swapping providers means editing this file only, no frontend change, no
  * route change. Secrets are read from the Cloudflare environment and never
  * reach the browser.
  */
 
 export interface LeadPayload {
   name: string;
+  /** Normalised, with a leading plus. */
+  phone: string;
+  /** Optional; empty string when not given. */
   email: string;
   business: string;
-  website: string;
-  does: string;
+  trade: string;
   problem: string;
+  /** Language of the page the lead came from. */
+  lang: 'en' | 'ms';
   meta: {
     submittedAt: string;
     userAgent: string;
@@ -38,6 +42,7 @@ export interface EmailEnv {
   LEAD_FROM_EMAIL?: string;
 }
 
+// Unchanged from the live site on purpose: where leads already go.
 const DEFAULT_TO = 'opsnest.my@gmail.com';
 /** Resend's shared sender works before a domain is verified. */
 const DEFAULT_FROM = 'OpsNest Website <onboarding@resend.dev>';
@@ -50,25 +55,28 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function buildSubject(lead: LeadPayload): string {
-  return `New OpsNest inquiry — ${lead.business}`;
+export function buildSubject(lead: LeadPayload): string {
+  return `New OpsNest enquiry: ${lead.business} (${lead.trade})`;
 }
 
-function buildText(lead: LeadPayload): string {
+/** Click-to-chat link to reply to the lead on WhatsApp. */
+export function replyLink(lead: LeadPayload): string {
+  return `https://wa.me/${lead.phone.replace(/\D/g, '')}`;
+}
+
+export function buildText(lead: LeadPayload): string {
   return [
-    'New inquiry from ops-nest.dev',
+    'New enquiry from ops-nest.dev',
     '',
     `Name:          ${lead.name}`,
-    `Email:         ${lead.email}`,
+    `WhatsApp:      ${lead.phone}  (${replyLink(lead)})`,
+    `Email:         ${lead.email || 'not given'}`,
     `Business:      ${lead.business}`,
-    `Website:       ${lead.website || '—'}`,
+    `Type:          ${lead.trade}`,
+    `Page language: ${lead.lang === 'ms' ? 'Bahasa Malaysia' : 'English'}`,
     '',
-    'What the business does',
-    '----------------------',
-    lead.does,
-    '',
-    "What's wasting their time",
-    '-------------------------',
+    'What they want to stop doing by hand',
+    '------------------------------------',
     lead.problem,
     '',
     '---',
@@ -79,11 +87,11 @@ function buildText(lead: LeadPayload): string {
   ].join('\n');
 }
 
-function buildHtml(lead: LeadPayload): string {
+export function buildHtml(lead: LeadPayload): string {
   const row = (label: string, value: string) =>
     `<tr>
        <td style="padding:6px 16px 6px 0;color:#54625a;font-size:13px;white-space:nowrap;vertical-align:top">${label}</td>
-       <td style="padding:6px 0;color:#17211d;font-size:14px">${escapeHtml(value) || '&mdash;'}</td>
+       <td style="padding:6px 0;color:#17211d;font-size:14px">${escapeHtml(value) || 'not given'}</td>
      </tr>`;
 
   const block = (title: string, body: string) =>
@@ -94,18 +102,20 @@ function buildHtml(lead: LeadPayload): string {
 <html><body style="margin:0;padding:24px;background:#fafaf6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
   <div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #dde5df;border-radius:16px;padding:28px">
     <p style="margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#2f745f">OpsNest</p>
-    <h1 style="margin:0 0 20px;font-size:20px;color:#17211d">New inquiry from the website</h1>
+    <h1 style="margin:0 0 20px;font-size:20px;color:#17211d">New enquiry from the website</h1>
     <table style="border-collapse:collapse;width:100%">
       ${row('Name', lead.name)}
+      ${row('WhatsApp', lead.phone)}
       ${row('Email', lead.email)}
       ${row('Business', lead.business)}
-      ${row('Website', lead.website)}
+      ${row('Type', lead.trade)}
+      ${row('Language', lead.lang === 'ms' ? 'Bahasa Malaysia' : 'English')}
     </table>
-    ${block('What the business does', lead.does)}
-    ${block("What's wasting their time", lead.problem)}
+    <p style="margin:20px 0 0"><a href="${replyLink(lead)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#174c3c;color:#fff;font-weight:600;text-decoration:none">Reply on WhatsApp</a></p>
+    ${block('What they want to stop doing by hand', lead.problem)}
     <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #eff4f0;color:#8b978f;font-size:12px;line-height:1.6">
       Submitted ${escapeHtml(lead.meta.submittedAt)} &middot; ${escapeHtml(lead.meta.country)}<br>
-      Reply directly to this email to reach ${escapeHtml(lead.name)}.
+      ${lead.email ? `Reply to this email to reach ${escapeHtml(lead.name)}, or use WhatsApp.` : `No email given. Reply on WhatsApp.`}
     </p>
   </div>
 </body></html>`;
@@ -121,7 +131,7 @@ async function sendWithResend(env: EmailEnv, lead: LeadPayload): Promise<void> {
     body: JSON.stringify({
       from: env.LEAD_FROM_EMAIL || DEFAULT_FROM,
       to: [env.LEAD_TO_EMAIL || DEFAULT_TO],
-      reply_to: lead.email,
+      ...(lead.email ? { reply_to: lead.email } : {}),
       subject: buildSubject(lead),
       text: buildText(lead),
       html: buildHtml(lead),

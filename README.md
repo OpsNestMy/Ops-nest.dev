@@ -1,14 +1,15 @@
-# OpsNest — ops-nest.dev
+# OpsNest, ops-nest.dev
 
-Marketing site and lead-generation funnel for OpsNest.
+Marketing site and lead funnel for OpsNest: booking, quotation and invoice
+systems for Malaysian service businesses, built inside the client's own Google
+account. From RM 499, paid once.
 
-> Custom business systems built around the way your business actually works.
-> **Built for you. Owned by you.**
+Static Astro site in English and Bahasa Malaysia, deployed as a **Cloudflare
+Worker with static assets**. The Worker handles one route, the enquiry form
+(`/api/lead`); everything else is served straight from the edge.
 
-Static Astro site, no UI framework, no client-side router. Deployed as a
-**Cloudflare Worker with static assets**: the pages are served straight from the
-edge, and a small Worker handles exactly one route — the inquiry form endpoint,
-which emails submissions. Total shipped JavaScript is roughly **3 KB gzipped**.
+> To publish this site, read **[PUBLISHING.md](PUBLISHING.md)**. It is written
+> step by step.
 
 ---
 
@@ -16,13 +17,12 @@ which emails submissions. Total shipped JavaScript is roughly **3 KB gzipped**.
 
 | | |
 |---|---|
-| **Local development** | `npm run dev` → http://localhost:4321 |
-| **Production build** | `npm run build` |
-| **Build output directory** | `dist` |
-| **Preview the real thing** | `npm run build && npm run preview` → http://localhost:8787 |
-| **Deploy from your machine** | `npm run deploy` |
-| **Node version** | 20.3+ or 22+ |
-| **Framework** | Astro 5, static output, on a Cloudflare Worker |
+| Local development | `npm run dev`, then open http://localhost:4321 (Malay at `/ms`) |
+| Production build | `npm run build` (builds, then fails if any em dash slipped in) |
+| Tests | `npm test` |
+| Preview the real Worker | `npm run build && npm run preview`, then http://localhost:8787 |
+| Deploy from your machine | `npm run deploy` |
+| Node version | 20.3+ or 22+ |
 
 ```bash
 npm install
@@ -31,420 +31,214 @@ npm run dev
 
 ---
 
-## Table of contents
+## What is on the page, and why in this order
 
-1. [Architecture](#architecture)
-2. [Design system](#design-system)
-3. [The lead form](#the-lead-form)
-4. [Environment variables](#environment-variables)
-5. [Email setup](#email-setup)
-6. [Spam prevention](#spam-prevention)
-7. [Deploying to Cloudflare](#deploying-to-cloudflare)
-8. [Custom domain](#custom-domain)
-9. [Analytics](#analytics)
-10. [Accessibility](#accessibility)
-11. [Regenerating brand assets](#regenerating-brand-assets)
-12. [What still needs your input](#what-still-needs-your-input)
+The home page is a funnel. `src/components/site/Home.astro` defines the order:
+
+| # | Section | Job in the funnel |
+|---|---|---|
+| 1 | `Hero` | Hook. Names the pain ("running your business from chat history"), states the offer and price, first WhatsApp button. Beside it, the pieces of a service business (booking, reminder, quotation, invoice, payment) float around the brand mark and fly into it as you scroll. |
+| 2 | `Pain` | Recognition. Five everyday leaks, each crossed out as you scroll, ending on "One system catches all of it." |
+| 2b | `Story` | The solution playing out. A pinned, scroll-driven sequence: one aircon booking goes from WhatsApp message to job board, reminder, quotation to invoice, and payment, in step with the scroll. |
+| 3 | `Systems` | Proof. Three sample systems (bookings, quotation to invoice, owner dashboard) with sample data and redacted customer details. The quotation really converts to an invoice when clicked. |
+| 4 | `Plan` | Micro-commitment. Visitors tick what they need; the answers become a pre-filled WhatsApp message. |
+| 5 | `Process` | Removes fear of the unknown: five steps, price known before work starts. |
+| 6 | `Pricing` | The offer: from RM 499, paid once, what is included, what changes the price, the honest note about Google costs. |
+| 7 | `About` | Why the business exists: the vision (filled in word by word as you scroll), the mission, the origin story, principles and the SSM registration card. No founder photo or name. |
+| 8 | `FAQ` | Objections. |
+| 9 | `Contact` | The ask: WhatsApp first, a form as the fallback. |
+
+A floating WhatsApp bar (`StickyBar`) appears on phones once the hero button
+has scrolled away, and steps aside at the contact section.
+
+Reordering the sections changes the argument, so treat `Home.astro` as the
+funnel definition.
 
 ---
 
-## Architecture
+## Editing the words
 
-```
-.
-├── wrangler.jsonc                # Worker config: entry point + ./dist assets
-├── worker/                       # Server side — the only non-static code
-│   ├── index.ts                  # Entry: /api/lead → handler, else ASSETS
-│   ├── lead.ts                   # POST /api/lead
-│   ├── email.ts                  # Provider adapter — swap providers here only
-│   └── tsconfig.json
-├── public/                       # Copied verbatim to dist/
-│   ├── _headers                  # Security + caching headers
-│   ├── favicon.svg / .ico
-│   ├── apple-touch-icon.png
-│   ├── icon-192.png / icon-512.png
-│   ├── og-image.png              # 1200×630 social card
-│   ├── robots.txt
-│   └── site.webmanifest
-├── scripts/
-│   └── generate-assets.mjs       # Rasterizes the logo into icons + OG card
-├── src/
-│   ├── components/               # One component per funnel section
-│   │   ├── Header.astro          # Sticky nav + accessible mobile menu
-│   │   ├── Hero.astro            # §1  Headline + fragmented→organized diagram
-│   │   ├── Problems.astro        # §2  "Does running your business feel…"
-│   │   ├── CurrentSolutions.astro# §3  The three usual responses
-│   │   ├── Gap.astro             # §4  The gap → OpsNest reveal
-│   │   ├── WhatWeDo.astro        # §5  The missing system
-│   │   ├── Capabilities.astro    # §6  Outcome cards + CTA
-│   │   ├── Differentiators.astro # §7  Ownership, no lock-in, honest caveats
-│   │   ├── BeforeAfter.astro     # §8  Manual chain vs automated chain
-│   │   ├── Process.astro         # §9  Six-step timeline
-│   │   ├── PricingPhilosophy.astro # §10
-│   │   ├── FAQ.astro             # §11 Native <details> accordion
-│   │   ├── LeadForm.astro        # §12 The conversion destination
-│   │   ├── Footer.astro
-│   │   ├── Icon.astro            # Shared line-icon set
-│   │   └── Logo.astro            # Mark + wordmark
-│   ├── data/faqs.ts              # Feeds both the accordion and FAQPage JSON-LD
-│   ├── layouts/Layout.astro      # <head>, SEO, JSON-LD, script bootstrapping
-│   ├── pages/
-│   │   ├── index.astro           # The funnel
-│   │   ├── privacy.astro
-│   │   ├── terms.astro
-│   │   ├── thank-you.astro       # No-JS success destination (noindex)
-│   │   └── 404.astro
-│   ├── scripts/
-│   │   ├── analytics.ts          # Provider-agnostic event shim
-│   │   └── reveal.ts             # IntersectionObserver scroll reveal
-│   ├── styles/global.css         # Design tokens + primitives
-│   ├── consts.ts                 # Brand strings, nav, event names
-│   └── env.d.ts
-├── astro.config.mjs
-└── package.json
-```
+All visible copy lives in two files with identical shapes:
 
-**Why no React.** Every interaction on the site is a toggle, a native
-`<details>`, or a form submit. Three hand-written scripts totalling ~3 KB do
-what a framework would need 40 KB+ to do. Nothing here benefits from a
-component runtime.
+- `src/i18n/en.ts`: English
+- `src/i18n/ms.ts`: Bahasa Malaysia
+- `src/i18n/legal.ts`: privacy notice and terms, both languages
 
-**Why the page is one long argument.** The section order is the sales argument,
-not a sitemap: problem → current workarounds → why those break → the missing
-option → OpsNest → what can be built → why we're different → how it works →
-objections → form. Reordering the components in `src/pages/index.astro` breaks
-the argument, so treat that file as the funnel definition.
+Business facts (legal name, SSM numbers, phone, email, starting price) live
+once in `src/consts.ts`. Change the phone number there and every WhatsApp link,
+the footer, the registration card and the structured data follow.
 
-**Dependencies** (4 runtime, all build-time only in practice):
+Rules the tests enforce (`tests/i18n.test.ts`):
 
-- `astro` — the framework
-- `@astrojs/sitemap` — generates `sitemap-index.xml`
-- `@fontsource-variable/manrope`, `@fontsource-variable/inter` — self-hosted
-  variable fonts, so the site makes **zero third-party requests** on load
+- English and Malay must have the same keys and the same list lengths.
+- No empty strings, no exclamation marks.
+- **No em dashes and no en dashes**, anywhere. Use a comma, a full stop, a
+  colon, or "to" for ranges. `npm run build` also scans the built site and
+  fails if one appears (`scripts/check-dashes.mjs`).
+
+Brand voice (from Brand Guide v1.0): plain, specific, sentence case, no emoji,
+English and Malay never mixed in one paragraph.
 
 ---
 
 ## Design system
 
-All tokens live at the top of `src/styles/global.css`. Change them there and
-the whole site follows.
+Tokens are at the top of `src/styles/site.css`, taken from Brand Guide v1.0.
 
-| Token | Value | Role |
+| Token | Hex | Role |
 |---|---|---|
-| `--c-green-900` | `#174C3C` | Primary Nest Green |
-| `--c-green-700` | `#2F745F` | Secondary Growth Green |
-| `--c-signal` | `#F4C542` | Signal Yellow |
-| `--c-bg` | `#FAFAF6` | Warm White background |
-| `--c-ink` | `#17211D` | Operations Charcoal |
-| `--c-surface` | `#EFF4F0` | Soft Surface |
+| `--ink` | `#17211D` | Text, "Ops" in the wordmark |
+| `--forest` | `#174C3C` | Primary: buttons, "Nest", the dome |
+| `--deep` | `#1D362E` | Dark sections |
+| `--sage` | `#2F745F` | Cradle, links, secondary text (14px and up) |
+| `--mint` | `#6FAE95` | Sage's stand-in on dark only |
+| `--amber` | `#F4C542` | The lift. One highlight per view, never text on light |
+| `--canvas` | `#FAFAF6` | Every light background |
+| `--stone` | `#E4E2D9` | Rules and borders only |
 
-Colour is budgeted roughly **70% warm white / neutral, 20% green + charcoal,
-10% yellow**. Yellow is deliberately restricted to four primary CTAs, small
-indicators, and accent rules — never body text, never large fills, never yellow
-text on white.
+Type: **Manrope** (display), **IBM Plex Sans** (body), **IBM Plex Mono**
+(prices, numbers, phone, SSM, quotation numbers). All self-hosted, so the site
+makes no font requests to Google.
 
-Type: **Manrope** for headings, **Inter** for body, both self-hosted variable
-fonts. All sizes are fluid `clamp()` values, so there are no typography
-breakpoints to maintain.
+The logo is the outlined brand file `public/brand/opsnest-horizontal-color.svg`,
+inlined by `Logo.astro` so it can switch colours on dark backgrounds. It is
+never re-typed in a font.
 
-The diagrams are hand-authored SVG and CSS grid — no images and no charting
-library. The hero rails use `preserveAspectRatio="none"` with
-`vector-effect: non-scaling-stroke`, which lets the curves stretch to any column
-width while the stroke stays exactly 1.4px. Below 980px the rails are replaced
-by a vertical flow, not merely stacked.
+### Motion
 
-Motion is limited to fades, a rising reveal, and one slow pulse along the hero
-rails. `prefers-reduced-motion: reduce` disables all of it, including the
-scroll-reveal transform.
+Libraries: **GSAP** (with ScrollTrigger and SplitText) and **Lenis**. GSAP,
+including all its plugins, has been free for commercial use since April 2025.
+Both are bundled with the site, so there are no outside script requests.
 
----
+- **Page curtain** (`Curtain.astro`, `src/scripts/curtain.ts`): on the first
+  visit the brand mark draws on deep green and the curtain lifts; later pages
+  lift quickly. Following a link to another page (including the language
+  switch) drops the curtain first, so pages never cut.
+- **Smooth scrolling** (Lenis) with in-page links that glide.
+- **Hero**: headline rises line by line, the nest draws, chips pop in and
+  float; on scroll they fly into the centre card; with a mouse they drift by
+  depth.
+- **Story**: scroll-scrubbed GSAP timeline (`Story.astro`).
+- **Section headlines** rise word by word out of a mask (`data-split`).
+- **Blocks** fade up as they arrive (`data-rise`).
+- **Dark sections** arrive as an inset card that widens to full width
+  (`data-expand`).
+- **Vision** fills in word by word as you scroll through it (`data-fill`).
+- **Trades marquee** leans with scroll speed; the **footer** rises out from
+  under the page.
+- **Buttons**: the amber "lift" arc draws on hover; main buttons lean toward
+  the pointer.
 
-## The lead form
+All attribute-driven motion lives in `src/scripts/motion.ts`.
 
-The form is the point of the site, so it is built to survive things going wrong.
+**Custom cursor** (`src/scripts/cursor.ts`): an amber dot (the lift) with a
+forest dome that follows. It widens over anything clickable, turns into a
+"Sample data" label over the sample screens, turns white on dark sections, and
+gets out of the way over form fields. It only runs on a mouse or trackpad;
+touch screens keep their normal behaviour.
 
-**With JavaScript** — submits via `fetch` to `/api/lead`, then swaps the form
-for the success state: *"Your workflow has reached the Nest."*
-
-**Without JavaScript** — the form is a plain `<form method="POST"
-action="/api/lead">`. The function replies with a `303` redirect to
-`/thank-you`, which carries the same message. Nothing is lost.
-
-**If the endpoint fails** — an inline error appears with a `mailto:` fallback to
-`opsnest.my@gmail.com`, so a lead is never silently dropped.
-
-Fields — required: name, work email, business name, what the business does,
-what's currently wasting their time (large textarea). Optional: website.
-
-Validation is progressive: nothing is flagged until you attempt to submit or
-leave a field you've already touched. Errors are announced through
-`aria-invalid` and `aria-describedby`, and focus jumps to the first problem.
-
-### Request flow
-
-```
-Browser ──POST /api/lead──▶ Worker (worker/lead.ts)
-                             │  honeypot → time trap → Turnstile (optional)
-                             │  → rate limit (optional) → validation
-                             ▼
-                           sendLead()  (worker/email.ts)
-                             │
-                             ├─ Resend API ──▶ opsnest.my@gmail.com
-                             └─ or any webhook (Zapier / Make / n8n / custom)
-```
-
-The frontend knows only the URL `/api/lead`. **Changing email provider means
-editing `worker/email.ts` and nothing else** — no component changes, no rebuild
-of the form, no new field names.
+**Reduced motion** (the "Animation effects" switch on Windows, "Reduce
+motion" on Mac and phones): the site stays alive but calm. Entrances, the
+curtain, the scroll story and state changes stay. Smooth-scroll inertia,
+parallax, leaning, floating and endless loops go, and reveals travel a shorter
+distance. The custom cursor stays but sits exactly on the pointer.
 
 ---
 
-## Environment variables
+## The enquiry form
 
-Set these in the Worker → **Settings → Variables and secrets**. Nothing
-here is exposed to the browser except `PUBLIC_TURNSTILE_SITE_KEY`, which is
-public by design.
+Fields: name, WhatsApp number, email (optional), business name, type of
+business, and what they want to stop doing by hand. Language is sent along, so
+errors and the thank-you page come back in the visitor's language.
 
-| Variable | Where | Required | Purpose |
-|---|---|---|---|
-| `RESEND_API_KEY` | Secret | Yes* | Resend API key |
-| `LEAD_TO_EMAIL` | Plaintext | No | Recipient. Defaults to `opsnest.my@gmail.com` |
-| `LEAD_FROM_EMAIL` | Plaintext | No | Sender. Defaults to Resend's shared sender |
-| `EMAIL_PROVIDER` | Plaintext | No | `resend` or `webhook`. Auto-detected otherwise |
-| `LEAD_WEBHOOK_URL` | Secret | Yes* | Alternative to Resend |
-| `LEAD_WEBHOOK_TOKEN` | Secret | No | Bearer token for the webhook |
-|  `PUBLIC_TURNSTILE_SITE_KEY` | Plaintext, **build-time** | No | Enables the Turnstile widget |
-| `TURNSTILE_SECRET_KEY` | Secret | No | Verifies Turnstile server-side |
+- **With JavaScript:** submits with `fetch`, shows the success state in place.
+- **Without JavaScript:** a normal form post; the Worker redirects to
+  `/thank-you` or `/ms/thank-you`.
+- **On failure:** a localised message, with WhatsApp and email as fallbacks.
 
-\* You need **either** `RESEND_API_KEY` **or** `LEAD_WEBHOOK_URL`. With neither,
-the endpoint returns a 502 and the form shows its `mailto:` fallback.
+The notification email includes a **Reply on WhatsApp** link for the lead.
 
-For local testing, copy `.dev.vars.example` to `.dev.vars` (git-ignored) and run
-`npm run preview`.
+### Environment variables (Cloudflare, Worker settings)
 
->  `PUBLIC_TURNSTILE_SITE_KEY` is read at **build** time, so it must be set as a
-> build environment variable and the site must be rebuilt for it to take effect.
-> The other variables are read at request time and apply immediately.
+| Variable | Required | Purpose |
+|---|---|---|
+| `RESEND_API_KEY` (secret) | One of these two | Resend API key |
+| `LEAD_WEBHOOK_URL` (secret) | One of these two | Any webhook instead of Resend |
+| `LEAD_WEBHOOK_TOKEN` (secret) | No | Bearer token for the webhook |
+| `LEAD_TO_EMAIL` | No | Recipient. Defaults to `opsnest.my@gmail.com`, the same as the previous site |
+| `LEAD_FROM_EMAIL` | No | Sender, once the domain is verified with Resend |
+| `EMAIL_PROVIDER` | No | `resend` or `webhook`, if both are set |
+| `PUBLIC_TURNSTILE_SITE_KEY` | No | Build time. Enables Turnstile |
+| `TURNSTILE_SECRET_KEY` (secret) | No | Verifies Turnstile |
 
----
+> `wrangler.jsonc` sets `keep_vars: true`, so deploying never removes the
+> variables you set in the Cloudflare dashboard. Secrets (`RESEND_API_KEY`)
+> are always kept. The email setup on the live site carries over untouched.
 
-## Email setup
-
-**Recommended: Resend.** Free tier covers far more than this form will produce.
-
-1. Create an account at [resend.com](https://resend.com).
-2. **API Keys → Create API Key**, sending permission only. Copy it once.
-3. In the Worker → Settings → Variables and secrets, add
-   `RESEND_API_KEY` as an **encrypted** secret for Production (and Preview if
-   you want the form live on preview branches).
-4. Redeploy, or wait for the next deploy. Secrets apply at request time, so an
-   existing deployment picks them up on the next request.
-
-Out of the box, mail is sent from Resend's shared `onboarding@resend.dev`
-sender and `Reply-To` is set to the person who filled the form — so replying
-from Gmail reaches them directly. That works immediately with no DNS changes.
-
-**To send from your own domain** (better deliverability, looks professional):
-
-1. Resend → **Domains → Add Domain** → `ops-nest.dev`.
-2. Add the DKIM/SPF records Resend gives you to Cloudflare DNS. Set those
-   records to **DNS only** (grey cloud), not proxied.
-3. Once verified, set `LEAD_FROM_EMAIL` to
-   `OpsNest Website <website@ops-nest.dev>`.
-
-**Alternative: any webhook.** Set `LEAD_WEBHOOK_URL` (and optionally
-`LEAD_WEBHOOK_TOKEN`) instead of the Resend key. The function POSTs JSON
-containing `subject`, `to`, `text` and the full structured `lead` object. Point
-it at Zapier, Make, n8n, a Google Sheet appender, or a CRM — no code change.
-
----
-
-## Spam prevention
-
-Four layers, ordered cheapest-first, none of which inconvenience a real visitor:
-
-1. **Honeypot** — a visually hidden `nickname` field. If it's filled, the
-   function returns success without sending anything, so the bot stops retrying.
-2. **Time trap** — submissions arriving under 2.5 seconds after page load are
-   silently discarded. Skipped entirely when JavaScript is off, so no-JS
-   visitors are never blocked.
-3. **Turnstile** *(optional)* — set both Turnstile variables to enable. Without
-   them, no third-party script loads at all.
-4. **Rate limiting** *(optional)* — bind a KV namespace named `RATE_LIMIT` in
-   the Worker → Settings → Bindings → KV namespace. Caps one IP at 5
-   submissions per hour. Inactive and harmless if the binding is absent.
-
-Server-side validation runs regardless: required fields, length caps, and email
-format are re-checked on the server, never trusting the client.
-
----
-
-## Deploying to Cloudflare
-
-### 1. Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "OpsNest website"
-git branch -M main
-git remote add origin git@github.com:YOUR-ACCOUNT/opsnest-website.git
-git push -u origin main
-```
-
-### 2. Create the Worker
-
-Cloudflare dashboard → **Workers & Pages → Create application → Import a
-repository**, choose the repository, then set:
-
-| Setting | Value |
-|---|---|
-| Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Root directory | *(leave blank)* |
-
-`wrangler.jsonc` supplies everything else: the entry point (`worker/index.ts`),
-the assets directory (`./dist`), and the `run_worker_first` rule that guarantees
-`/api/lead` reaches the Worker rather than static-asset handling.
-
-The Worker name in `wrangler.jsonc` (`ops-nest-dev`) must match the Cloudflare
-project name, or the deploy creates a second Worker.
-
-### 3. Add your secrets
-
-Settings → **Variables and secrets** → add `RESEND_API_KEY` as a **Secret** (see
-[Email setup](#email-setup)). Redeploy.
-
-### 4. Confirm the endpoint is live
-
-```bash
-curl -i https://ops-nest.dev/api/lead        # expect 405 Method Not Allowed
-```
-
-A 404 there means the Worker isn't handling the route — check that
-`wrangler.jsonc` was deployed and the deploy command ran. Then submit the real
-form once and confirm the email arrives.
-
-Every push to `main` redeploys.
-
-**Deploying without Git**, if you ever need to: `npm run deploy`.
-
----
-
-## Custom domain
-
-Assumes `ops-nest.dev` is registered and its nameservers point at Cloudflare.
-
-1. Worker → **Domains & Routes → Add → Custom domain** → `ops-nest.dev`.
-2. Repeat for `www.ops-nest.dev` if you want it to resolve.
-3. Cloudflare creates the DNS records and issues the certificate automatically
-   (a few minutes).
-4. **Redirect www to apex** so there is one canonical host: Rules → Redirect
-   Rules → `www.ops-nest.dev/*` → `https://ops-nest.dev/$1`, 301. The site's
-   canonical tags, sitemap and Open Graph URLs all use the apex domain.
-5. SSL/TLS mode: **Full (strict)**.
-
-`.dev` is on the HSTS preload list, so browsers refuse plain HTTP outright. If
-the site looks broken in the first minutes after attaching the domain, the
-certificate is still issuing — wait rather than reconfigure.
-
-The `site` value in `astro.config.mjs` (`https://ops-nest.dev`) drives canonical
-URLs, the sitemap and social metadata. If the domain ever changes, change it
-there — and in `public/robots.txt`.
+Spam protection: honeypot field, a 2.5 second time trap, optional Turnstile,
+optional per-IP limit (bind a KV namespace called `RATE_LIMIT`).
 
 ---
 
 ## Analytics
 
-Nothing tracks visitors today: no cookies, no third-party scripts, no
-fingerprinting. The plumbing is in place so that adding a lightweight,
-privacy-respecting provider later requires no redesign.
+Cloudflare Web Analytics (cookieless) is enabled on the zone. The previous
+Content-Security-Policy blocked its script; `public/_headers` now allows
+`static.cloudflareinsights.com` and `cloudflareinsights.com`, so visits
+should start being counted after this deploy.
 
-`src/scripts/analytics.ts` exposes `track(event, props)` and buffers everything
-on `window.opsnestEvents`. It forwards to `window.dataLayer` or
-`window.plausible` if either exists — so wiring up a provider is one script tag
-plus, at most, one line in that file.
-
-Any element with `data-event="name"` is tracked on click; `data-event-*`
-attributes become properties. Already instrumented:
-
-| Event | Fires when |
-|---|---|
-| `hero_cta_clicked` | Either hero CTA (`data-event-location` distinguishes them) |
-| `capabilities_cta_clicked` | "Tell Us About It" |
-| `pricing_cta_clicked` | "Tell Us Your Problem" |
-| `header_cta_clicked` | Header / mobile-menu CTA |
-| `lead_form_started` | First keystroke in the form |
-| `lead_form_submitted` | Successful submission |
-
-**Suggested provider:** Cloudflare Web Analytics — free, cookieless, one script
-tag, no consent banner required. Add it to `src/layouts/Layout.astro` and add
-`https://static.cloudflareinsights.com` to the `script-src` list in
-`public/_headers`.
+Clicks on anything with `data-event` are also pushed to
+`window.opsnestEvents` (see `src/scripts/analytics.ts`). Tracked:
+`whatsapp_clicked` (with location: header, hero, pricing, faq, contact,
+sticky, menu), `plan_whatsapp_clicked`, `system_tab_viewed`,
+`language_switched`, `lead_form_started`, `lead_form_submitted`.
 
 ---
 
-## Accessibility
+## Files
 
-- Semantic landmarks, skip link, one `<h1>` per page, no heading level skips
-- Visible 3px focus rings everywhere, recoloured to yellow on dark sections
-- Mobile menu: `aria-expanded`, `aria-controls`, Escape to close, scroll lock,
-  auto-close when crossing to the desktop layout
-- FAQ uses native `<details>`/`<summary>` — keyboard and screen-reader support
-  comes for free, and it still works with JavaScript disabled
-- Form: real `<label>` elements, `aria-invalid`, `aria-describedby`, focus moves
-  to the first error, success state announced and focused
-- The hero diagram is `aria-hidden` with a text description for screen readers
-- Body text meets WCAG AA against its background; yellow is never used as text
-- `prefers-reduced-motion: reduce` disables every animation and transition
-
----
-
-## Regenerating brand assets
-
-`public/favicon.svg` is the source of truth for the mark. After editing it:
-
-```bash
-node scripts/generate-assets.mjs
+```
+src/
+  consts.ts                 Business facts: name, SSM, phone, email, price
+  i18n/en.ts, ms.ts         All copy, one file per language
+  i18n/legal.ts             Privacy and terms, both languages
+  lib/whatsapp.ts           wa.me links and the plan-builder message
+  layouts/Site.astro        <head>, SEO, hreflang, structured data
+  components/site/          Every live component (see the funnel table)
+  pages/                    index, privacy, terms, thank-you, 404
+  pages/ms/                 The same pages in Malay
+  scripts/cursor.ts         Custom cursor and magnetic buttons
+  scripts/motion.ts         Smooth scroll, reveals, parallax, section transitions
+  scripts/curtain.ts        Page curtain between pages
+  scripts/reveal.ts         Scroll reveal for large blocks
+  scripts/analytics.ts      Event shim
+  styles/site.css           Tokens and shared primitives
+worker/                     /api/lead and the email adapter
+tests/                      Vitest: copy parity, dash guard, form endpoint
+scripts/check-dashes.mjs    Fails the build on any em or en dash
+scripts/og-card.html        Social card template (og-image.png, og-image-ms.png)
+scripts/generate-og.mjs     Renders the social cards (needs Playwright)
+public/brand/               Favicon and logo files from Brand Guide v1.0
 ```
 
-This regenerates `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`,
-`icon-512.png` and `og-image.png`. It is deliberately **not** part of
-`npm run build` — the outputs are committed, so deploys stay fast and don't
-depend on image tooling. It uses `sharp`, which arrives with Astro.
+### Legacy files, no longer used
 
-When the final logo is supplied, replace `public/favicon.svg` and the inline
-paths in `src/components/Logo.astro`, then re-run the script.
+These belong to the August 2026 site. Nothing imports them and they are not
+built. They were left in place rather than deleted; remove them whenever you
+like:
+
+`src/components/*.astro` (the top-level ones, not `site/`),
+`src/layouts/Layout.astro`, `src/styles/global.css`, `src/data/faqs.ts`,
+`scripts/generate-assets.mjs` (do not run it: it would overwrite the brand
+favicons and social card with the old placeholder mark).
 
 ---
 
-## What still needs your input
+## After the first deploy
 
-1. **Resend API key** — the form cannot deliver mail until `RESEND_API_KEY` is
-   set in Cloudflare. This is the only blocking item.
-2. **Domain verification with Resend** — optional but recommended, so inquiries
-   arrive from `@ops-nest.dev` rather than the shared sender.
-3. **Legal review** — `/privacy` and `/terms` are written specifically for this
-   site and are accurate about what it does, but they are not legal advice.
-   Have them checked, and add your legal entity name if you later decide to
-   display it.
-4. **Final logo** — the current mark is the placeholder described in the brief:
-   an "O" arch over two nested arcs. See
-   [Regenerating brand assets](#regenerating-brand-assets).
-5. **Turnstile** — only worth enabling if spam actually appears. The honeypot
-   and time trap handle ordinary bots on their own.
-
-### Suggested next improvements
-
-- **Case studies.** The single biggest conversion gain available. One page per
-  project — the workflow before, what was built, what changed — linked from
-  §6 and §9. Nothing else on this page is doing the job that proof does.
-- **A "what a first project looks like" page.** The most common unasked
-  question after reading the pricing philosophy is "so what does this cost me,
-  roughly?" A worked example with a real scope and range answers it without
-  publishing fixed packages.
-- **Per-industry landing pages** (`/for/salons`, `/for/contractors`) reusing the
-  same components with industry-specific problem copy — the components are
-  already parameterised enough to make this cheap.
-- **Store leads in KV or D1** in addition to email, so nothing depends on one
-  inbox.
+1. Submit the form once on the live site and confirm the email arrives at
+   `hello@ops-nest.dev`.
+2. In Google Search Console, request indexing of `https://ops-nest.dev/` and
+   `https://ops-nest.dev/ms` so Google picks up the new favicon and the Malay
+   page.
+3. Share the link in WhatsApp once to check the preview card.

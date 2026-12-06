@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Social card template (1200 x 630). Open in a browser at exactly 1200 x 630
+  with ?lang=en or ?lang=ms and screenshot it, or run:
+    node scripts/generate-og.mjs
+  which does the same with Playwright if it is installed.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Manrope; src: url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: Plex Mono; src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; background: #1D362E; color: #fff; font-family: Manrope, Arial, sans-serif; position: relative; overflow: hidden; }
+  .logo { position: absolute; left: 80px; top: 72px; height: 44px; }
+  h1 { position: absolute; left: 80px; top: 180px; margin: 0; font-size: 84px; line-height: 0.98; letter-spacing: -0.035em; font-weight: 800; }
+  .price { position: absolute; left: 80px; bottom: 74px; font-family: 'Plex Mono', monospace; font-size: 26px; color: #F4C542; }
+  .domain { position: absolute; right: 80px; bottom: 74px; font-family: 'Plex Mono', monospace; font-size: 24px; color: #6FAE95; }
+  .mark { position: absolute; right: -40px; top: 40px; width: 520px; opacity: 1; }
+  .mark path { fill: none; stroke-linecap: round; }
+</style>
+</head>
+<body>
+  <svg class="mark" viewBox="0 0 100 87.3">
+    <path d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0" stroke="#2C4A3F" stroke-width="5"/>
+    <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" stroke="#F4C542" stroke-width="3"/>
+    <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" stroke="#2C4A3F" stroke-width="5"/>
+  </svg>
+  <img class="logo" src="../public/brand/opsnest-horizontal-reverse.svg" alt="">
+  <h1 id="h"></h1>
+  <p class="price" id="p"></p>
+  <p class="domain">ops-nest.dev</p>
+  <script>
+    const copy = {
+      en: { h: 'Stop running<br>your business<br>from chat history.', p: 'From RM 499, paid once. No monthly fee.' },
+      ms: { h: 'Berhenti urus<br>perniagaan anda<br>dari sejarah chat.', p: 'Dari RM 499, bayar sekali. Tiada yuran bulanan.' },
+    };
+    const lang = new URLSearchParams(location.search).get('lang') === 'ms' ? 'ms' : 'en';
+    document.getElementById('h').innerHTML = copy[lang].h;
+    document.getElementById('p').textContent = copy[lang].p;
+  </script>
+</body>
+</html>

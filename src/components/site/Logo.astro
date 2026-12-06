@@ -1,0 +1,92 @@
+---
+/**
+ * OpsNest horizontal lockup, inlined from the brand file
+ * (public/brand/opsnest-horizontal-color.svg) so the wordmark is the outlined
+ * original, never re-typed, as the brand guide requires.
+ *
+ * Colours are swapped for CSS custom properties so one component serves the
+ * light and dark backgrounds, and the three arcs get classes so the header can
+ * draw them on page load (dome, then cradle, then lift).
+ */
+import raw from '../../../public/brand/opsnest-horizontal-color.svg?raw';
+
+interface Props {
+  tone?: 'light' | 'dark';
+  /** Rendered height in px. Width follows the lockup's aspect ratio. */
+  height?: number;
+  /** Draw the arcs on load. Used once, in the header. */
+  animate?: boolean;
+  class?: string;
+}
+
+const { tone = 'light', height = 30, animate = false, class: className = '' } = Astro.props;
+
+const svg = raw
+  .replace(/<\?xml[^>]*>/, '')
+  .replace(/<title>[^<]*<\/title>/, '')
+  .replace(/\swidth="[^"]*"\s+height="[^"]*"/, '')
+  .replace('role="img"', 'aria-hidden="true" focusable="false"')
+  // Arcs, identified by their brand stroke colours.
+  .replace('stroke="#2F745F"', 'class="arc arc--cradle" pathLength="1" style="stroke:var(--logo-cradle)"')
+  .replace('stroke="#F4C542"', 'class="arc arc--lift" pathLength="1" style="stroke:var(--logo-lift)"')
+  .replace('stroke="#174C3C"', 'class="arc arc--dome" pathLength="1" style="stroke:var(--logo-dome)"')
+  // Wordmark: "Ops" in ink, "Nest" in forest.
+  .replaceAll('fill="#17211D"', 'style="fill:var(--logo-ops)"')
+  .replaceAll('fill="#174C3C"', 'style="fill:var(--logo-nest)"');
+---
+
+<span
+  class:list={['logo', `logo--${tone}`, animate && 'logo--draw', className]}
+  style={`--logo-h:${height}px`}
+  set:html={svg}
+/>
+
+<style>
+  .logo {
+    --logo-ops: var(--ink);
+    --logo-nest: var(--forest);
+    --logo-dome: var(--forest);
+    --logo-cradle: var(--sage);
+    --logo-lift: var(--amber);
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .logo :global(svg) {
+    height: var(--logo-h);
+    width: auto;
+    overflow: visible;
+  }
+
+  .logo--dark {
+    --logo-ops: var(--white);
+    --logo-nest: var(--white);
+    --logo-dome: var(--white);
+    --logo-cradle: var(--mint);
+  }
+
+  /* Page-load draw: dome encloses, cradle holds, lift carries. */
+  :global(.js) .logo--draw :global(.arc) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: logo-draw 900ms var(--ease-out) forwards;
+  }
+
+  :global(.js) .logo--draw :global(.arc--dome) {
+    animation-delay: 80ms;
+  }
+
+  :global(.js) .logo--draw :global(.arc--cradle) {
+    animation-delay: 320ms;
+  }
+
+  :global(.js) .logo--draw :global(.arc--lift) {
+    animation-delay: 560ms;
+  }
+
+  @keyframes logo-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

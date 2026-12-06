@@ -1,124 +1,16 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Logo from '../components/Logo.astro';
-import Icon from '../components/Icon.astro';
+import Notice from '../components/site/Notice.astro';
+import { t } from '../i18n';
 
-/**
- * Fallback destination for submissions made without JavaScript.
- * The Pages Function redirects here after a successful send.
- */
+const d = t('en');
 ---
 
-<Layout
-  title="Your workflow has reached the Nest — OpsNest"
-  description="Thanks — we'll review what you've shared and contact you at the email provided."
-  noindex
->
-  <section class="section thanks">
-    <div class="container container--narrow thanks__inner">
-      <span class="thanks__mark" aria-hidden="true">
-        <Logo variant="mark" size={44} />
-      </span>
-
-      <h1 class="thanks__title">Your workflow has reached the Nest.</h1>
-
-      <p class="thanks__body">
-        Thanks — we&rsquo;ll review what you&rsquo;ve shared and contact you at
-        the email provided.
-      </p>
-
-      <div class="thanks__next">
-        <h2 class="thanks__next-title">What happens next</h2>
-        <ol class="thanks__steps">
-          <li>We read what you sent — the whole thing, not a summary.</li>
-          <li>
-            We come back with questions about the parts of the workflow that
-            matter most.
-          </li>
-          <li>
-            If we think we can help, we&rsquo;ll outline what a first system
-            could look like. If we don&rsquo;t, we&rsquo;ll tell you that too.
-          </li>
-        </ol>
-      </div>
-
-      <a class="btn btn--ghost" href="/">
-        Back to the homepage
-        <Icon name="arrow" size={18} stroke={2} />
-      </a>
-    </div>
-  </section>
-</Layout>
-
-<style>
-  .thanks {
-    padding-block: clamp(3.5rem, 9vw, 7rem);
-  }
-
-  .thanks__inner {
-    text-align: center;
-  }
-
-  .thanks__mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 86px;
-    height: 86px;
-    margin-bottom: 1.75rem;
-    border-radius: 50%;
-    background: var(--c-surface);
-  }
-
-  .thanks__title {
-    font-size: clamp(1.875rem, 1.35rem + 2.4vw, 3rem);
-    letter-spacing: -0.03em;
-  }
-
-  .thanks__body {
-    margin: 1.15rem auto 0;
-    max-width: 44ch;
-    font-size: var(--fs-lede);
-    color: var(--c-muted);
-  }
-
-  .thanks__next {
-    margin: clamp(2.5rem, 5vw, 3.5rem) auto;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    text-align: left;
-    background: var(--c-surface);
-    border-radius: var(--r-lg);
-    border: 1px solid var(--c-line);
-  }
-
-  .thanks__next-title {
-    font-size: var(--fs-h4);
-    margin-bottom: 1rem;
-  }
-
-  .thanks__steps {
-    display: grid;
-    gap: 0.85rem;
-    counter-reset: thanks;
-  }
-
-  .thanks__steps li {
-    display: flex;
-    gap: 0.75rem;
-    font-size: var(--fs-sm);
-    line-height: 1.6;
-    color: var(--c-muted);
-    counter-increment: thanks;
-  }
-
-  .thanks__steps li::before {
-    content: counter(thanks, decimal-leading-zero);
-    flex: none;
-    font-family: var(--font-heading);
-    font-size: var(--fs-xs);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: var(--c-green-700);
-    padding-top: 0.15em;
-  }
-</style>
+<Notice
+  lang="en"
+  title={d.thanks.title}
+  description={d.meta.description}
+  heading={d.thanks.heading}
+  body={d.thanks.body}
+  back={d.thanks.back}
+  paths={{ en: '/thank-you', ms: '/ms/thank-you' }}
+/>

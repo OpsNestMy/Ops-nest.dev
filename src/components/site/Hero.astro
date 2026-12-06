@@ -1,0 +1,702 @@
+---
+/**
+ * Hero: the headline on the left; on the right, the nest. Pieces of a
+ * service business (a booking, a reminder, a quotation, an invoice, a
+ * payment, a finished job) float around the brand mark and, as you scroll
+ * away, fly into it. Everything lands in one place: that is the product.
+ *
+ * Three layers per chip, so their motions never fight: the outer box flies
+ * in on scroll (GSAP), the middle one follows the pointer (GSAP), the card
+ * floats on its own (CSS).
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { ANCHORS, EVENTS, SITE, type Lang } from '../../consts';
+import { t } from '../../i18n';
+import { waLink } from '../../lib/whatsapp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const wa = waLink(SITE.phone.e164, d.whatsappDefault);
+
+/* Chip layout: icon, position (percent of the stage), parallax depth. */
+const chips = [
+  { icon: 'chat', pos: 'left:2%;top:12%', depth: 26 },
+  { icon: 'chat', pos: 'right:0%;top:6%', depth: 18 },
+  { icon: 'doc', pos: 'left:-4%;top:50%', depth: 34 },
+  { icon: 'doc', pos: 'right:-3%;top:44%', depth: 22 },
+  { icon: 'check', pos: 'left:12%;bottom:4%', depth: 30, accent: true },
+  { icon: 'check', pos: 'right:8%;bottom:11%', depth: 16 },
+] as const;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__grid wrap">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title h-display">
+        {
+          d.hero.titleLines.map((line, i) => (
+            <span class="hero__line" style={`--i:${i}`}>
+              <span>{line}</span>
+            </span>
+          ))
+        }
+      </h1>
+
+      <p class="hero__lead lede">{d.hero.lead}</p>
+      <p class="hero__price">
+        <span class="mono">{d.hero.priceLine}</span>
+      </p>
+
+      <div class="hero__ctas">
+        <Button
+          href={wa}
+          external
+          size="lg"
+          icon="chat"
+          magnetic
+          data-event={EVENTS.whatsapp}
+          data-event-location="hero"
+        >
+          {d.hero.primary}
+        </Button>
+        <a
+          class="link"
+          href={`#${ANCHORS.systems}`}
+          data-event={EVENTS.heroCta}
+          data-event-location="hero_secondary">{d.hero.secondary}</a
+        >
+      </div>
+
+      <ul class="hero__assure">
+        {
+          d.hero.assurances.map((a) => (
+            <li>
+              <Icon name="check" size={16} />
+              {a}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="nest-stage" data-nest aria-hidden="true">
+      <svg class="nest" viewBox="0 0 100 87.3" focusable="false">
+        <path class="nest__dome" pathLength="1" d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0"></path>
+        <path class="nest__cradle" pathLength="1" d="M 6.5 50.0 A 62.0 62.0 0 0 0 93.5 50.0"></path>
+        <path class="nest__lift" pathLength="1" d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19"></path>
+      </svg>
+
+      <div class="core" data-core>
+        <p class="core__title">
+          <span class="core__dot"></span>{d.hero.core.title}
+        </p>
+        <ul>
+          {d.hero.core.lines.map((line) => <li>{line}</li>)}
+        </ul>
+      </div>
+
+      {
+        chips.map((chip, i) => (
+          <div class="chip-float" style={`${chip.pos};--i:${i}`} data-chip data-depth={chip.depth}>
+            <div class="chip-par">
+              <div class:list={['chip-card', 'accent' in chip && chip.accent && 'chip-card--accent']}>
+                <span class="chip-card__icon">
+                  <Icon name={chip.icon} size={15} />
+                </span>
+                <span class:list={['chip-card__text', /\d/.test(d.hero.chips[i]) && 'mono']}>{d.hero.chips[i]}</span>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <a class="cue" href="#story" aria-label={d.hero.scrollCue}>
+    <span class="cue__line"><span></span></span>
+    <span class="cue__text">{d.hero.scrollCue}</span>
+  </a>
+
+  <div class="trades" aria-hidden="true">
+    <div class="trades__track">
+      {
+        [0, 1].map(() => (
+          <ul>
+            {d.trades.map((trade) => (
+              <li>
+                <svg viewBox="0 0 100 87.3" class="trades__mark">
+                  <path d="M 6.5 50.0 A 43.5 43.5 0 0 1 50 6.5 A 43.5 43.5 0 0 1 93.5 50.0" />
+                  <path d="M 26.31 71.19 A 33.5 33.5 0 0 0 73.69 71.19" class="lift" />
+                </svg>
+                {trade}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(2rem, 0.5rem + 4.5vw, 5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    min-height: min(46rem, calc(100svh - 10rem));
+  }
+
+  .hero__copy {
+    container-type: inline-size;
+  }
+
+  /* Each line stays whole; the size follows the column, so the longest line
+     in either language always fits. */
+  .hero__title {
+    display: grid;
+    margin-bottom: 1.75rem;
+    font-size: min(5.6rem, 12.6cqi);
+    white-space: nowrap;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+  }
+
+  .hero__line > span {
+    display: block;
+  }
+
+  :global(.js) .hero__line > span {
+    transform: translateY(108%) rotate(4deg);
+    transform-origin: 0 100%;
+    animation: line-up 1200ms var(--ease-out) forwards;
+    animation-delay: calc(120ms + var(--i) * 95ms);
+  }
+
+  @keyframes line-up {
+    to {
+      transform: none;
+    }
+  }
+
+  .hero__lead {
+    max-width: 34rem;
+  }
+
+  .hero__price {
+    margin-top: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+    border-radius: 1.1rem;
+    background: var(--mist);
+    color: var(--forest);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .hero__price::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 4px rgb(244 197 66 / 0.25);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 7px rgb(244 197 66 / 0.08);
+    }
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .hero__assure {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.25rem;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .hero__assure li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero__assure :global(svg) {
+    color: var(--sage);
+  }
+
+  :global(.js) :is(.hero__lead, .hero__price, .hero__ctas, .hero__assure) {
+    opacity: 0;
+    animation: fade-up 1000ms var(--ease-out) forwards;
+    animation-delay: 520ms;
+  }
+
+  :global(.js) .hero__price {
+    animation-delay: 600ms;
+  }
+
+  :global(.js) .hero__ctas {
+    animation-delay: 680ms;
+  }
+
+  :global(.js) .hero__assure {
+    animation-delay: 780ms;
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ------------------------------------------------------------ The nest */
+
+  .nest-stage {
+    position: relative;
+    aspect-ratio: 1 / 0.95;
+    container-type: inline-size;
+  }
+
+  .nest {
+    position: absolute;
+    left: 9%;
+    top: 6%;
+    width: 82%;
+    overflow: visible;
+  }
+
+  .nest path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 6.5;
+  }
+
+  .nest__dome {
+    stroke: var(--forest);
+  }
+
+  .nest__cradle {
+    stroke: var(--sage);
+  }
+
+  .nest__lift {
+    stroke: var(--amber);
+  }
+
+  :global(.js) .nest path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1500ms var(--ease-in-out) forwards;
+  }
+
+  :global(.js) .nest__dome {
+    animation-delay: 250ms;
+  }
+
+  :global(.js) .nest__cradle {
+    animation-delay: 550ms;
+  }
+
+  :global(.js) .nest__lift {
+    animation-delay: 850ms;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* The core: what all the pieces turn into. */
+  .core {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 44%;
+    translate: -50% -50%;
+    padding: 4.2cqi 4.6cqi 4.6cqi;
+    border-radius: 4.5cqi;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgb(23 76 60 / 0.06),
+      var(--lift-3);
+    font-size: clamp(0.72rem, 2.6cqi, 0.95rem);
+  }
+
+  .core__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.8em;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.25em;
+    letter-spacing: -0.02em;
+  }
+
+  .core__dot {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 0 0.3em rgb(47 116 95 / 0.18);
+  }
+
+  .core ul {
+    display: grid;
+    gap: 0.5em;
+  }
+
+  .core li {
+    padding: 0.55em 0.75em;
+    border-radius: 0.6em;
+    background: #f5f7f2;
+    font-weight: 500;
+  }
+
+  .core li:last-child {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  :global(.js) .core {
+    opacity: 0;
+    animation: core-in 1000ms var(--ease-spring) 900ms forwards;
+  }
+
+  @keyframes core-in {
+    from {
+      opacity: 0;
+      scale: 0.86;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  .chip-float {
+    position: absolute;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  .chip-par {
+    will-change: transform;
+  }
+
+  .chip-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.6em 0.95em 0.6em 0.6em;
+    border-radius: 999px;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgb(23 76 60 / 0.07),
+      var(--lift-2);
+    font-size: clamp(0.72rem, 2.5cqi, 0.95rem);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .chip-card__icon {
+    display: grid;
+    place-items: center;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    background: var(--mist);
+    color: var(--forest);
+  }
+
+  .chip-card--accent .chip-card__icon {
+    background: var(--amber);
+    color: var(--ink);
+  }
+
+  .chip-card .mono {
+    font-weight: 500;
+  }
+
+  :global(.js) .chip-card {
+    opacity: 0;
+    animation:
+      chip-in 900ms var(--ease-spring) forwards,
+      float 6s ease-in-out infinite;
+    animation-delay:
+      calc(1100ms + var(--i) * 110ms),
+      calc(var(--i) * -1.1s);
+  }
+
+  @keyframes chip-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  /* ------------------------------------------------------------ Scroll cue */
+
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: clamp(1.5rem, 1rem + 2vw, 3rem) 0 0 max(var(--gutter), calc((100vw - var(--max)) / 2));
+    color: var(--muted);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cue__line {
+    position: relative;
+    width: 2px;
+    height: 2.75rem;
+    border-radius: 2px;
+    background: var(--stone);
+    overflow: hidden;
+  }
+
+  .cue__line span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 40%;
+    border-radius: 2px;
+    background: var(--forest);
+    animation: cue 2.2s var(--ease-in-out) infinite;
+  }
+
+  @keyframes cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(260%);
+    }
+  }
+
+  /* ------------------------------------------------------------ Trades */
+
+  .trades {
+    margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+    padding-block: 1.4rem;
+    border-block: 1px solid var(--stone);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .trades__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+
+  .trades ul {
+    display: flex;
+    gap: 3rem;
+    padding-right: 3rem;
+  }
+
+  .trades li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--f-display);
+    font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+    white-space: nowrap;
+  }
+
+  .trades__mark {
+    width: 1.35rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .trades__mark path {
+    fill: none;
+    stroke: var(--sage);
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+
+  .trades__mark .lift {
+    stroke: var(--amber);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ------------------------------------------------------------ Responsive */
+
+  @media (max-width: 960px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .nest-stage {
+      width: min(100%, 32rem);
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero__price {
+      font-size: 0.8125rem;
+    }
+
+    .core {
+      width: 52%;
+    }
+  }
+
+  /* Calm, not still: keep the entrances, drop the endless loops. */
+  @media (prefers-reduced-motion: reduce) {
+    .trades__track,
+    .cue__line span,
+    .hero__price::before {
+      animation: none;
+    }
+
+    :global(.js) .chip-card {
+      animation: chip-in 600ms var(--ease-out) forwards;
+      animation-delay: calc(900ms + var(--i) * 80ms);
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const stage = document.querySelector<HTMLElement>('[data-nest]');
+
+  if (stage) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chips = Array.from(stage.querySelectorAll<HTMLElement>('[data-chip]'));
+    const core = stage.querySelector<HTMLElement>('[data-core]');
+
+    // As the hero scrolls away, every piece flies into the core.
+    let timeline: gsap.core.Timeline | null = null;
+    const build = () => {
+      timeline?.scrollTrigger?.kill();
+      timeline?.kill();
+      gsap.set([...chips, core], { clearProps: 'x,y,scale,opacity' });
+      const box = stage.getBoundingClientRect();
+      const cx = box.width / 2;
+      const cy = box.height * 0.47;
+      timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top top+=80',
+          end: 'bottom top+=40',
+          scrub: reduced ? true : 0.8,
+        },
+      });
+      chips.forEach((chip, i) => {
+        const r = chip.getBoundingClientRect();
+        const x = cx - (r.left - box.left + r.width / 2);
+        const y = cy - (r.top - box.top + r.height / 2);
+        timeline!.to(chip, { x, y, scale: 0.4, opacity: 0, ease: 'power2.in', duration: 1 }, i * 0.04);
+      });
+      if (core) timeline.to(core, { scale: 1.08, ease: 'power1.inOut', duration: 1 }, 0);
+    };
+
+    // Measure at the top of the page, before any scroll movement.
+    requestAnimationFrame(build);
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        // Positions are measured relative to the stage after clearing the
+        // flight, so this is correct at any scroll position.
+        build();
+        ScrollTrigger.refresh();
+      }, 200);
+    });
+
+    // Depth: chips drift with the pointer, nearer ones further.
+    if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const movers = chips.map((chip) => {
+        const layer = chip.firstElementChild as HTMLElement;
+        return {
+          depth: Number(chip.dataset.depth || 20),
+          x: gsap.quickTo(layer, 'x', { duration: 0.9, ease: 'power3.out' }),
+          y: gsap.quickTo(layer, 'y', { duration: 0.9, ease: 'power3.out' }),
+        };
+      });
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          const nx = e.clientX / window.innerWidth - 0.5;
+          const ny = e.clientY / window.innerHeight - 0.5;
+          movers.forEach((m) => {
+            m.x(nx * m.depth);
+            m.y(ny * m.depth);
+          });
+        },
+        { passive: true }
+      );
+    }
+  }
+</script>

@@ -18,5 +18,10 @@
 
   "observability": {
     "enabled": true
-  }
+  },
+
+  // Keep variables set in the Cloudflare dashboard (such as LEAD_TO_EMAIL)
+  // on every deploy. Without this, a deploy removes them. Secrets such as
+  // RESEND_API_KEY are always kept.
+  "keep_vars": true
 }
