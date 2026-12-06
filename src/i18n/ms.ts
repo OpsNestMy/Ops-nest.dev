@@ -28,8 +28,6 @@ const ms: Dict = {
     menuNav: 'Pautan menu',
     switchTo: 'Read in English',
     home: 'Laman utama OpsNest',
-    demoDescription:
-      'Contoh beranimasi: pelanggan menempah servis aircon melalui WhatsApp, kerja masuk ke papan kerja, sebut harga dijana dan invois ditanda sebagai dibayar.',
   },
 
   nav: {
@@ -51,13 +49,10 @@ const ms: Dict = {
     primary: 'WhatsApp kami',
     secondary: 'Lihat contoh sistem',
     assurances: ['Berdaftar dengan SSM', 'Sistem milik anda', 'Guna alat Google yang anda sudah ada'],
-    chips: ['Tempahan baharu', 'Peringatan dihantar', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 dibayar', 'Kerja siap'],
+    chips: ['Tempahan baharu', 'Peringatan sedia', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 dibayar', 'Kerja siap'],
     scrollCue: 'Tatal untuk lihat ia berfungsi',
     core: { title: 'Hari ini', lines: ['4 kerja ditempah', '2 sebut harga dihantar', 'RM 1,240 diterima'] },
     demo: {
-      chatName: 'Pelanggan baharu',
-      chatTime: '9:41',
-      chatMessage: 'Hai, boleh servis 3 unit aircon pagi Sabtu ni?',
       boardTitle: 'Papan kerja',
       day: 'Sabtu',
       techA: 'Hafiz',
@@ -67,12 +62,7 @@ const ms: Dict = {
       jobNew: 'Servis biasa, 3 unit',
       jobTime: '10:00 pagi',
       jobNewTag: 'Baharu',
-      quoteLabel: 'Sebut harga',
-      quoteNo: 'Q-2026-014',
-      quoteTotal: 'RM 450.00',
-      quoteSent: 'Dihantar di WhatsApp',
       paid: 'Dibayar',
-      paidNote: 'Invois INV-2026-014',
     },
   },
 
@@ -104,19 +94,19 @@ const ms: Dict = {
 
   story: {
     title: 'Lihat satu kerja berjalan sendiri',
-    lead: 'Satu tempahan servis aircon, dari mesej pertama hingga wang masuk ke bank. Teruskan menatal.',
+    lead: 'Satu tempahan servis aircon, dari borang tempahan hingga invois dibayar. Teruskan menatal.',
     chapters: [
       {
-        title: 'Pelanggan menempah di WhatsApp',
-        body: 'Atau melalui pautan tempahan anda. Apa pun caranya, ia direkod sebaik sahaja tiba.',
+        title: 'Pelanggan menempah melalui pautan anda',
+        body: 'Kongsi satu pautan tempahan di WhatsApp, Facebook atau Google. Pelanggan mengisinya, dan tempahan disimpan ke dalam hamparan anda.',
       },
       {
         title: 'Ia masuk ke papan kerja',
         body: 'Hari yang betul, juruteknik yang betul. Tiada tempahan bertindih, tiada yang hilang dalam chat.',
       },
       {
-        title: 'Peringatan dihantar',
-        body: 'Sehari sebelum, satu ketikan menghantar peringatan WhatsApp kepada pelanggan.',
+        title: 'Peringatan sedia',
+        body: 'Sehari sebelum, satu ketikan membuka WhatsApp dengan peringatan yang sudah ditulis. Anda hanya tekan hantar.',
       },
       {
         title: 'Sebut harga menjadi invois',
@@ -124,13 +114,23 @@ const ms: Dict = {
       },
       {
         title: 'Bayaran dipantau',
-        body: 'Dibayar, belum dibayar atau lewat. Papan pemuka anda dikemas kini sebaik wang masuk.',
+        body: 'Tandakan sebagai dibayar dan papan pemuka anda dikemas kini: diterima, belum dibayar dan lewat, sentiasa terkini.',
       },
     ],
-    reminder: 'Peringatan: servis biasa, 3 unit, Sabtu 10:00 pagi. Balas 1 untuk sahkan.',
-    reminderSent: 'Peringatan dihantar',
-    confirmed: '1',
-    paymentLabel: 'Bayaran diterima',
+    form: {
+      title: 'Tempah servis',
+      service: 'Servis',
+      serviceValue: 'Servis biasa, 3 unit',
+      date: 'Tarikh',
+      dateValue: 'Sab 12 Dis, 10:00 pagi',
+      name: 'Nama',
+      submit: 'Tempah sekarang',
+      saved: 'Disimpan ke hamparan tempahan',
+    },
+    reminder: 'Hai, peringatan untuk servis biasa 3 unit anda, Sabtu ini jam 10:00 pagi. Jumpa nanti.',
+    reminderReady: 'Peringatan sedia',
+    openWhatsApp: 'Buka di WhatsApp',
+    paymentLabel: 'Ditanda sebagai dibayar',
     monthLabel: 'Diterima bulan ini',
     stepLabel: 'Langkah',
   },
@@ -152,7 +152,7 @@ const ms: Dict = {
         points: [
           'Borang tempahan yang pelanggan isi sendiri',
           'Paparan mingguan setiap juruteknik, tiada tempahan bertindih',
-          'Peringatan WhatsApp satu ketikan sehari sebelum',
+          'Peringatan ditulis untuk anda sehari sebelum, satu ketikan untuk buka di WhatsApp',
           'Nota dan gambar kerja disimpan bersama setiap tempahan',
         ],
       },
@@ -320,7 +320,7 @@ const ms: Dict = {
       'Memindahkan rekod sedia ada anda',
     ],
     extras:
-      'Sambungan kepada aplikasi luar, seperti gerbang pembayaran atau mesej WhatsApp automatik, adalah pilihan dan disebut harga berasingan. Sebarang yuran yang dikenakan oleh pembekal tersebut dibayar terus kepada mereka.',
+      'Semuanya berjalan dengan alat Google yang anda sudah ada: Sheets, Forms, Gmail, Calendar, Drive dan Apps Script. Tiada perkhidmatan pihak ketiga berbayar, jadi tiada bayaran bulanan baharu.',
     honest:
       'Secara jujur: sistem boleh berjalan dengan akaun Google percuma. Jika anda memilih untuk melanggan Google Workspace, yuran itu dibayar kepada Google, bukan kepada kami.',
     cta: 'Dapatkan sebut harga tetap',
@@ -377,7 +377,7 @@ const ms: Dict = {
       },
       {
         q: 'Bolehkah ia menghantar mesej WhatsApp secara automatik?',
-        a: 'Ia menyediakan setiap mesej dan membuka WhatsApp dengan satu ketikan, sedia untuk dihantar. Penghantaran automatik sepenuhnya memerlukan WhatsApp Business API berbayar, yang boleh kita bincangkan jika anda perlukannya.',
+        a: 'Tidak dengan sendirinya. Ia menulis setiap mesej untuk anda dan membuka WhatsApp dengan satu ketikan, sedia untuk anda tekan hantar. Penghantaran WhatsApp automatik sepenuhnya memerlukan perkhidmatan berbayar, yang kami tidak guna, jadi tiada kos berjalan tambahan. Emel pula boleh dihantar secara automatik melalui Gmail.',
       },
       {
         q: 'Bagaimana dengan Excel atau Google Sheets yang saya ada sekarang?',

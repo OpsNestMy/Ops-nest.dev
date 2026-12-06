@@ -27,8 +27,6 @@ const en = {
     menuNav: 'Menu links',
     switchTo: 'Baca dalam Bahasa Malaysia',
     home: 'OpsNest home',
-    demoDescription:
-      'Animated example: a customer books an aircon service on WhatsApp, the job lands on the job board, a quotation is generated and the invoice is marked as paid.',
   },
 
   nav: {
@@ -50,13 +48,10 @@ const en = {
     primary: 'WhatsApp us',
     secondary: 'See sample systems',
     assurances: ['SSM registered', 'You own the system', 'Runs on Google tools you already use'],
-    chips: ['New booking', 'Reminder sent', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 paid', 'Job done'],
+    chips: ['New booking', 'Reminder ready', 'Q-2026-014', 'INV-2026-014', 'RM 450.00 paid', 'Job done'],
     scrollCue: 'Scroll to see it work',
     core: { title: 'Today', lines: ['4 jobs booked', '2 quotations sent', 'RM 1,240 collected'] },
     demo: {
-      chatName: 'New customer',
-      chatTime: '9:41',
-      chatMessage: 'Hi, can service 3 aircon units this Saturday morning?',
       boardTitle: 'Job board',
       day: 'Saturday',
       techA: 'Hafiz',
@@ -66,12 +61,7 @@ const en = {
       jobNew: 'General service, 3 units',
       jobTime: '10:00 am',
       jobNewTag: 'New',
-      quoteLabel: 'Quotation',
-      quoteNo: 'Q-2026-014',
-      quoteTotal: 'RM 450.00',
-      quoteSent: 'Sent on WhatsApp',
       paid: 'Paid',
-      paidNote: 'Invoice INV-2026-014',
     },
   },
 
@@ -103,19 +93,19 @@ const en = {
 
   story: {
     title: 'Watch one job run itself',
-    lead: 'One aircon booking, from the first message to money in the bank. Keep scrolling.',
+    lead: 'One aircon booking, from the booking form to a paid invoice. Keep scrolling.',
     chapters: [
       {
-        title: 'A customer books on WhatsApp',
-        body: 'Or through your booking link. Either way, it is captured the moment it arrives.',
+        title: 'A customer books through your link',
+        body: 'Share one booking link on WhatsApp, Facebook or Google. The customer fills it in, and the booking is saved to your sheet.',
       },
       {
         title: 'It lands on the job board',
-        body: 'Right day, right technician. Nothing double booked, nothing lost in the chat.',
+        body: 'Right day, right technician. Nothing double booked, nothing lost in a chat.',
       },
       {
-        title: 'The reminder goes out',
-        body: 'The day before, one tap sends the customer a WhatsApp reminder.',
+        title: 'The reminder is ready',
+        body: 'The day before, one tap opens WhatsApp with the reminder already written. You press send.',
       },
       {
         title: 'The quotation becomes the invoice',
@@ -123,13 +113,23 @@ const en = {
       },
       {
         title: 'The payment is tracked',
-        body: 'Paid, pending or overdue. Your dashboard updates as the money comes in.',
+        body: 'Mark it paid and your dashboard updates: collected, pending and overdue, always current.',
       },
     ],
-    reminder: 'Reminder: general service, 3 units, Saturday 10:00 am. Reply 1 to confirm.',
-    reminderSent: 'Reminder sent',
-    confirmed: '1',
-    paymentLabel: 'Payment received',
+    form: {
+      title: 'Book a service',
+      service: 'Service',
+      serviceValue: 'General service, 3 units',
+      date: 'Date',
+      dateValue: 'Sat 12 Dec, 10:00 am',
+      name: 'Name',
+      submit: 'Book now',
+      saved: 'Saved to your bookings sheet',
+    },
+    reminder: 'Hi, a reminder of your general service, 3 units, this Saturday at 10:00 am. See you then.',
+    reminderReady: 'Reminder ready',
+    openWhatsApp: 'Open in WhatsApp',
+    paymentLabel: 'Marked as paid',
     monthLabel: 'Collected this month',
     stepLabel: 'Step',
   },
@@ -151,7 +151,7 @@ const en = {
         points: [
           'A booking form your customers fill in themselves',
           'Week view per technician, so nobody is double booked',
-          'One-tap WhatsApp reminder the day before',
+          'Reminder written for you the day before, one tap to open in WhatsApp',
           'Job notes and photos saved with each booking',
         ],
       },
@@ -319,7 +319,7 @@ const en = {
       'Bringing in your existing records',
     ],
     extras:
-      'Connections to outside apps, such as payment gateways or automatic WhatsApp messaging, are optional and quoted separately. Any fees those providers charge are paid to them directly.',
+      'Everything runs on Google tools you already have: Sheets, Forms, Gmail, Calendar, Drive and Apps Script. No paid third-party services, so there is nothing new to pay for every month.',
     honest:
       'The honest part: systems can run on a free Google account. If you choose to pay for Google Workspace, that fee goes to Google, not to us.',
     cta: 'Get my fixed quote',
@@ -376,7 +376,7 @@ const en = {
       },
       {
         q: 'Can it send WhatsApp messages automatically?',
-        a: 'It prepares each message and opens WhatsApp with one tap, ready to send. Fully automatic sending needs the paid WhatsApp Business API, which we can discuss if you need it.',
+        a: 'Not by itself. It writes each message for you and opens WhatsApp with one tap, ready for you to press send. Fully automatic WhatsApp sending needs a paid service, which we do not use, so you have no extra running costs. Emails can go out automatically through Gmail.',
       },
       {
         q: 'What about my existing Excel or Google Sheets?',
